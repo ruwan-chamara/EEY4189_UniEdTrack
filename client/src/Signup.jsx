@@ -19,16 +19,17 @@ function Signup() {
         }
     
     if (!email.trim()) {
-            toast.error("Please enter your email!");
-            return;
+        toast.error("Please enter your email!");
+        return;
         }
         
     if (!password.trim()) {
-            toast.error("Please enter your password!");
-            return;
+        toast.error("Please enter your password!");
+        return;
         }    
 
     if (password.length < 6) {
+        toast.error("Minimum 6 characters required");
         return;
         }    
 
