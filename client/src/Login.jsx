@@ -9,8 +9,10 @@ function Login() {
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => {
-  toast("Please enter the registered email address");
+ useEffect(() => {
+ toast("Please enter your registered email & password", {
+ id: "login-email-hint",
+  });
 }, []);
 
   const handleSubmit = (e) => {
