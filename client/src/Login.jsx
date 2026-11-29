@@ -9,6 +9,10 @@ function Login() {
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
+  useEffect(() => {
+  document.title = "Login";
+}, []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
