@@ -28,6 +28,10 @@ function Signup() {
             return;
         }    
 
+    if (password.length < 6) {
+        return;
+        }    
+
     axios.post('http://localhost:3001/register', { name, email, password })
     .then(result => {
     console.log(result)
