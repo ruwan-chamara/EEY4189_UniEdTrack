@@ -49,6 +49,8 @@ function Login() {
     >
       <div className="bg-white p-4 rounded w-25 shadow">
         <h2>Login</h2>
+        <p className="text-muted small mb-1">Use your registered email to continue</p>
+        <p></p>
         <form onSubmit={handleSubmit}>
           
           <div className='mb-3'>
