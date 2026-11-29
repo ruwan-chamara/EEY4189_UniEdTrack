@@ -47,7 +47,7 @@ function Login() {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      <div className="bg-white p-3 rounded w-25 shadow">
+      <div className="bg-white p-4 rounded w-25 shadow">
         <h2>Login</h2>
         <form onSubmit={handleSubmit}>
           
