@@ -17,6 +17,16 @@ function Signup() {
             toast.error("Please enter your name!");
             return;
         }
+    
+    if (!email.trim()) {
+            toast.error("Please enter your email!");
+            return;
+        }
+        
+    if (!password.trim()) {
+            toast.error("Please enter your password!");
+            return;
+        }    
 
     axios.post('http://localhost:3001/register', { name, email, password })
     .then(result => {
