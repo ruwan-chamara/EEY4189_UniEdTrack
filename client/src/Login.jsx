@@ -10,7 +10,7 @@ function Login() {
   const navigate = useNavigate();
 
   useEffect(() => {
-  document.title = "Login";
+  toast("Please enter the registered email address");
 }, []);
 
   const handleSubmit = (e) => {
