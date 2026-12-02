@@ -60,7 +60,7 @@ function Signup() {
           <input type="text"
             placeholder='Enter Name'
             autoComplete='off'
-            name='email'
+            name='name'
             className='form-control rounded-0'
             onChange={(e) => setName(e.target.value)}
           />
