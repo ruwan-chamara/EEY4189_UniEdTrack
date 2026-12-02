@@ -77,7 +77,7 @@ function ForgotPassword() {
             <input
               type="password"
               placeholder="Enter New Password"
-              className="form-control"
+              className="form-control rounded-0"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
