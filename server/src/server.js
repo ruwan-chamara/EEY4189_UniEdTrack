@@ -1,6 +1,6 @@
-import express from "express"
-import {connectDB} from "./config/db.js"
-import dotenv from "dotenv"
+const express = require("express");
+const dotenv = require("dotenv");
+const connectDB = require("./config/db");
 
 dotenv.config()
 
