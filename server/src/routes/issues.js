@@ -13,4 +13,24 @@ router.get("/", async (req, res) => {
   }
 });
 
+// POST /api/issues -> Save a new issue
+router.post("/", async (req, res) => {
+  try {
+    const { studentName, studentEmail, course, title, description } = req.body;
+
+    const issue = await Issue.create({
+      studentName: studentName ? studentName.trim() : "",
+      studentEmail: studentEmail ? studentEmail.trim() : "",
+      course: course ? course.trim() : "",
+      title: title ? title.trim() : "",
+      description: description ? description.trim() : "",
+      status: "open",
+    });
+
+    res.status(201).json(issue);
+  } catch (err) {
+    res.status(400).json({ message: "Could not create issue." });
+  }
+});
+
 module.exports = router;
