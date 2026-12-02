@@ -8,7 +8,10 @@ const issueSchema = new mongoose.Schema({
   status: {
     type: String,
     enum: ["open", "closed"],
+    default: "open",
   },
+  description: { type: String, required: true, trim: true },
+
   
 });
 
