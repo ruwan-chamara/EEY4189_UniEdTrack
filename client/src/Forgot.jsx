@@ -62,7 +62,7 @@ function ForgotPassword() {
               type="email"
               placeholder="Email"
               autoComplete="off"
-              className="form-control"
+              className="form-control rounded-0"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
