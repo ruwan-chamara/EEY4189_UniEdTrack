@@ -4,6 +4,12 @@ const issueSchema = new mongoose.Schema({
   studentName: { type: String, required: true, trim: true },
   studentEmail: { type: String, trim: true, default: "" },
   course: { type: String, required: true, trim: true },
+  title: { type: String, required: true, trim: true },
+  status: {
+    type: String,
+    enum: ["open", "closed"],
+  },
+  
 });
 
 const IssueModel = mongoose.model("issues", issueSchema);
