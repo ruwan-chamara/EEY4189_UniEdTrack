@@ -50,7 +50,7 @@ function Signup() {
   <div className='d-flex justify-content-center align-items-center bg-secondary vh-100'>
     <div className='bg-white p-3 rounded w-25'>
       <h2>Register</h2>
-      <p className='text-muted mb-3'>Create an account to get started</p>
+      <p className='text-muted small mb-3'>Create an account to get started</p>
 
       <form onSubmit={handleSubmit}>
         <div className='mb-3'>
