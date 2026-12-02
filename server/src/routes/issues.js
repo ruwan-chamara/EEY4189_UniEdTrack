@@ -18,11 +18,15 @@ router.post("/", async (req, res) => {
   try {
     const { studentName, studentEmail, course, title, description } = req.body;
 
+    if (!title || !title.trim()) {
+      return res.status(400).json({ message: "Title is required." });
+    }
+
     const issue = await Issue.create({
       studentName: studentName ? studentName.trim() : "",
       studentEmail: studentEmail ? studentEmail.trim() : "",
       course: course ? course.trim() : "",
-      title: title ? title.trim() : "",
+      title: title.trim(),
       description: description ? description.trim() : "",
       status: "open",
     });
