@@ -87,7 +87,7 @@ function Login() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary w-100 rounded-0">
+          <button type="submit" className="btn btn-primary w-100 rounded-2">
             Login
           </button>
           
