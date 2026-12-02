@@ -99,7 +99,7 @@ function Login() {
         </form>
 
         <p className='text-center mt-3'>Don't have an account</p>
-        <Link to="/register" className="btn btn-default border w-100 bg-secondary text-white rounded-0 text-decoration-none">
+        <Link to="/register" className="btn btn-default border w-100 bg-secondary text-white rounded-2 text-decoration-none">
           Sign Up
         </Link>
       </div>
