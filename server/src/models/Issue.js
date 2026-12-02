@@ -11,9 +11,16 @@ const issueSchema = new mongoose.Schema({
     default: "open",
   },
   description: { type: String, required: true, trim: true },
-
-  
-});
+  comments: [
+      {
+        authorName: { type: String, default: "User" },
+        text: { type: String, required: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+  },
+  { timestamps: true }
+);
 
 const IssueModel = mongoose.model("issues", issueSchema);
 
