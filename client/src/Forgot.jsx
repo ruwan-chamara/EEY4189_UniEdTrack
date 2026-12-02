@@ -8,12 +8,13 @@ function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  
   const navigate = useNavigate();
 
   useEffect(() => {
   toast('Please enter the registered email address', {
   id: 'forgot-email-hint',
-  //icon: '📧',
+  
    duration: 4000,
   })
 }, [])

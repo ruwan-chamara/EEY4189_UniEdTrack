@@ -69,7 +69,7 @@ function Signup() {
           <label htmlFor="email">
             <strong>Email</strong>
           </label>
-          <input type="text"
+          <input type="email"
             placeholder='Enter Email'
             autoComplete='off'
             name='email'
