@@ -3,7 +3,7 @@ const Issue = require("../models/Issue");
 
 const router = express.Router();
 
-// GET / -> List all issues (newest first)
+// GET /api/issues -> List all issues (newest first)
 router.get("/", async (req, res) => {
   try {
     const issues = await Issue.find().sort({ createdAt: -1 });
@@ -13,7 +13,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// POST /api/issues -> Save a new issue
+// POST /api/issues -> validate fields and create a new issue
 router.post("/", async (req, res) => {
   try {
     const { studentName, studentEmail, course, title, description } = req.body;
@@ -48,4 +48,26 @@ router.post("/", async (req, res) => {
   }
 });
 
+// POST /api/issues/:id/comments -> Add a reply with author name and automatic timestamp
+router.post("/:id/comments", async (req, res) => {
+  try {
+    const { authorName, text } = req.body;
+
+    const issue = await Issue.findById(req.params.id);
+    if (!issue) {
+      return res.status(404).json({ message: "Issue not found." });
+    }
+
+    issue.comments.push({
+      authorName: authorName && authorName.trim() ? authorName.trim() : "User",
+      text: text.trim(),
+      createdAt: new Date(),
+    });
+
+    await issue.save();
+    res.status(201).json(issue);
+  } catch (err) {
+    res.status(400).json({ message: "Could not add reply." });
+  }
+});
 module.exports = router;
