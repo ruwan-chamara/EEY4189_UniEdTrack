@@ -39,7 +39,6 @@ router.post("/", async (req, res) => {
       course: course.trim(),
       title: title.trim(),
       description: description.trim(),
-      status: "open",
     });
 
     res.status(201).json(issue);
