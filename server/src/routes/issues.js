@@ -53,6 +53,10 @@ router.post("/:id/comments", async (req, res) => {
   try {
     const { authorName, text } = req.body;
 
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: "Reply text is required." });
+    }
+    
     const issue = await Issue.findById(req.params.id);
     if (!issue) {
       return res.status(404).json({ message: "Issue not found." });
