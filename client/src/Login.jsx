@@ -1,23 +1,46 @@
 import bgImage from './assets/loging_background.jpg';
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import { Link, useNavigate } from "react-router-dom";
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
+ useEffect(() => {
+ toast("Please enter your registered email & password", {
+ id: "login-email-hint",
+  });
+}, []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+     if (!email.trim()) {
+            toast.error("Please enter your email");
+            return;
+            }
+
+     if (!password.trim()) {
+            toast.error("Please enter your password");
+            return;
+            }        
+
     axios.post('http://localhost:3001/login', { email, password })
       .then(result => {
         console.log(result);
         if (result.data === "success") {
+          toast.success("Login Successfully!");
           navigate('/dashboard');
+        }else{
+          toast.error("Login failed! Check them and try again");
+
         }
       })
       .catch(err => console.log(err));
+     
   };
 
   return (
@@ -30,8 +53,10 @@ function Login() {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      <div className="bg-white p-3 rounded w-25 shadow">
+      <div className="bg-white p-4 rounded w-25 shadow">
         <h2>Login</h2>
+        <p className="text-muted small mb-1">Use your registered email to continue</p>
+        <p></p>
         <form onSubmit={handleSubmit}>
           
           <div className='mb-3'>
@@ -41,7 +66,7 @@ function Login() {
             <input 
               type="email"
               placeholder='Enter Email'
-              autoComplete='off'
+              autoComplete='email'
               name='email'
               className='form-control rounded-0'
               onChange={(e) => setEmail(e.target.value)}
@@ -62,7 +87,7 @@ function Login() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary w-100 rounded-0">
+          <button type="submit" className="btn btn-primary w-100 rounded-2">
             Login
           </button>
           
@@ -74,10 +99,11 @@ function Login() {
         </form>
 
         <p className='text-center mt-3'>Don't have an account</p>
-        <Link to="/register" className="btn btn-default border w-100 bg-secondary text-white rounded-0 text-decoration-none">
+        <Link to="/register" className="btn btn-default border w-100 bg-secondary text-white rounded-2 text-decoration-none">
           Sign Up
         </Link>
       </div>
     </div>
   );
 }
+export default Login;
