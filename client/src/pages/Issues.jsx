@@ -3,6 +3,30 @@ import { useEffect, useState } from "react";
 // Backend URL for fetching discussion threads
 const API_BASE = "http://localhost:5001/api/issues";
 
+// Small non-clickable pill badge showing "Student" or "Lecturer"
+function RoleBadge({ role }) {
+  const isLecturer = role === "Lecturer";
+
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        padding: "1px 8px",
+        borderRadius: "999px",
+        fontSize: "12px",
+        fontWeight: 600,
+        marginLeft: "6px",
+        backgroundColor: isLecturer ? "#dbeafe" : "#dcfce7",
+        color: isLecturer ? "#1e40af" : "#166534",
+        border: `1px solid ${isLecturer ? "#93c5fd" : "#86efac"}`,
+        userSelect: "none",
+      }}
+    >
+      {isLecturer ? "Lecturer" : "Student"}
+    </span>
+  );
+}
+
 export default function Issues() {
   // Stores discussion threads loaded from the server
   const [threads, setThreads] = useState([]);
@@ -172,12 +196,46 @@ export default function Issues() {
                   <strong>Course:</strong> {thread.course} ·{" "} 
                 </>
               )}
-              <strong>By:</strong> {thread.name} 
+              <strong>By:</strong> {thread.name}
+              <RoleBadge role={thread.authorRole} />
               {thread.createdAt && (
                 <span> · {new Date(thread.createdAt).toLocaleString()}</span>
               )}
             </p>
             <p>{thread.description}</p>
+
+            {/* Existing replies underneath the main thread */}
+            <div
+              style={{
+                marginTop: "10px",
+                paddingTop: "8px",
+                borderTop: "1px solid #e5e7eb",
+              }}
+            >
+              <p>
+                <strong>Replies ({thread.comments?.length || 0})</strong>
+              </p>
+              {(thread.comments || []).map((cmt, index) => (
+                <div
+                  key={cmt._id || index}
+                  style={{
+                    background: "#fafafa",
+                    border: "1px solid #e5e7eb",
+                    padding: "8px",
+                    marginBottom: "6px",
+                  }}
+                >
+                  <div>
+                    <strong>{cmt.authorName || "User"}</strong>
+                    <RoleBadge role={cmt.authorRole} />
+                    {cmt.createdAt && (
+                      <span> · {new Date(cmt.createdAt).toLocaleString()}</span>
+                    )}
+                  </div>
+                  <p style={{ margin: "4px 0 0 0" }}>{cmt.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
         ))
       )}
