@@ -4,8 +4,8 @@ const issueSchema = new mongoose.Schema({
   // Role tag (student or lecturer)
   authorRole: {
     type: String,
-    enum: ["student", "lecturer"],
-    default: "student",
+    enum: ["Student", "Lecturer"],
+    default: "Student",
   },
   name: { type: String, required: true, trim: true },
   course: { type: String, default: "", trim: true },
@@ -22,8 +22,8 @@ const commentSchema = new mongoose.Schema({
   authorName: { type: String, required: true, trim: true },
   authorRole: {
     type: String,
-    enum: ["student", "lecturer"],
-    default: "student",
+    enum: ["Student", "Lecturer"],
+    default: "Student",
   },
   text: { type: String, required: true, trim: true },
   createdAt: { type: Date, default: Date.now },
