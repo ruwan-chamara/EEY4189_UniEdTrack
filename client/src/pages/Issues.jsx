@@ -45,6 +45,12 @@ export default function Issues() {
   // Stores draft reply text per thread ID so each thread has its own input state
   const [replyDrafts, setReplyDrafts] = useState({});
 
+  // Helper to show a feedback message consistently
+  function showFeedback(text, error = false) {
+    setMessage(text);
+    setIsError(error);
+  }
+
   // Fetches existing threads from the backend (newest first)
   async function loadThreads() {
     try {
@@ -52,13 +58,13 @@ export default function Issues() {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.message || "Could not load discussion threads.");
+        showFeedback(data.message || "Could not load discussion threads.", true);
         return;
       }
 
       setThreads(data);
     } catch {
-      setMessage("Cannot reach the backend server.");
+      showFeedback("Cannot reach the backend server.", true);
     }
   }
 
@@ -71,15 +77,15 @@ export default function Issues() {
   async function handleCreateThread(e) {
     // Stop normal browser form reload
     e.preventDefault();
-    setMessage("");
+    showFeedback("", false);
 
     // Title and description are required to start a thread
     if (!title.trim()) {
-      setMessage("Title is required.");
+      showFeedback("Title is required.", true);
       return;
     }
     if (!description.trim()) {
-      setMessage("Description is required.");
+      showFeedback("Description is required.", true);
       return;
     }
 
@@ -99,7 +105,7 @@ export default function Issues() {
 
       const data = await res.json();
       if (!res.ok) {
-        setMessage(data.message || "Could not post discussion thread.");
+        showFeedback(data.message || "Could not post discussion thread.", true);
         return;
       }
 
@@ -109,12 +115,12 @@ export default function Issues() {
       setCourse("");
       setTitle("");
       setDescription("");
-      setMessage("Discussion thread posted.");
+      showFeedback("Discussion thread posted.", false);
 
       // Refresh the list so the new thread appears on screen
       await loadThreads();
     } catch {
-      setMessage("Error posting discussion thread.");
+      showFeedback("Error posting discussion thread.", true);
     }
   }
 
@@ -136,7 +142,7 @@ export default function Issues() {
 
     // Reply text is required when posting a comment underneath a thread
     if (!replyText) {
-      setMessage("Please enter a reply before posting.");
+      showFeedback("Please enter a reply before posting.", true);
       return;
     }
 
@@ -154,7 +160,7 @@ export default function Issues() {
 
       const data = await res.json();
       if (!res.ok) {
-        setMessage(data.message || "Could not post reply.");
+        showFeedback(data.message || "Could not post reply.", true);
         return;
       }
 
@@ -163,25 +169,56 @@ export default function Issues() {
         ...prev,
         [threadId]: "",
       }));
-      setMessage("Reply posted.");
+      showFeedback("Reply posted.", false);
 
       // Refresh threads so the new reply and timestamp appear immediately
       await loadThreads();
     } catch {
-      setMessage("Error posting reply.");
+      showFeedback("Error posting reply.", true);
     }
   }
 
   return (
     <div style={{ maxWidth: "850px", margin: "20px auto", padding: "12px" }}>
       <h1>Course Discussion Threads</h1>
-      {message && <p>{message}</p>}
+
+      {/* Dismissible validation or success feedback banner */}
+      {message && (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            padding: "10px",
+            marginBottom: "16px",
+            borderRadius: "6px",
+            backgroundColor: isError ? "#fee2e2" : "#dcfce7",
+            color: isError ? "#991b1b" : "#166534",
+            border: `1px solid ${isError ? "#fca5a5" : "#86efac"}`,
+          }}
+        >
+          <span> {message} </span>
+          <button
+            type="button"
+            onClick={() => showFeedback("", false)}
+            style={{
+              background: "transparent",
+              border: "none",
+              fontWeight: "bold",
+              cursor: "pointer",
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {/* Form to start a new thread */}
       <form
         onSubmit={handleCreateThread}
         style={{
           border: "1px solid #ccc",
+          borderRadius: "6px",
           padding: "12px",
           marginBottom: "16px",
         }}
@@ -241,6 +278,7 @@ export default function Issues() {
             key={thread._id}
             style={{
               border: "1px solid #ccc",
+              borderRadius: "6px",
               padding: "12px",
               marginBottom: "10px",
             }}
