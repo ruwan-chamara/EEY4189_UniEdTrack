@@ -48,7 +48,7 @@ router.post("/", async (req, res) => {
 // POST /api/issues/:id/comments -> Add a reply with an automatic timestamp
 router.post("/:id/comments", async (req, res) => {
   try {
-    const { authorName, text } = req.body;
+    const { authorName, authorRole, text } = req.body;
 
     if (!text || !text.trim()) {
       return res.status(400).json({ message: "Reply text is required." });
@@ -61,6 +61,7 @@ router.post("/:id/comments", async (req, res) => {
 
     issue.comments.push({
       authorName: authorName && authorName.trim() ? authorName.trim() : "User",
+      authorRole: normalizeRole(authorRole),
       text: text.trim(),
       createdAt: new Date(),
     });

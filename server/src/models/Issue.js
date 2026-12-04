@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 
+//Schema for each main issue thread 
 const issueSchema = new mongoose.Schema({
   // Role tag (student or lecturer)
   authorRole: {
