@@ -13,6 +13,7 @@ function Signup() {
     const handleSubmit = (e) => {
     e.preventDefault()
 
+    axios.post('http://localhost:5001/register', { name, email, password })
     if (!name.trim()) {
             toast.error("Please enter your name!");
             return;
