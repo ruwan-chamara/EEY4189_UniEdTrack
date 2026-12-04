@@ -15,14 +15,17 @@ function App() {
       <div style={{ display: "flex", minHeight: "100vh" }}>
         {/* Left-side navigation panel (matching the earlier sidebar layout) */}
         <aside
+          aria-label="Sidebar Navigation"
           style={{
-            width: "210px",
+            width: "215px",
             padding: "18px 14px",
             borderRight: "1px solid #ddd",
             backgroundColor: "#f8f9fa",
           }}
         >
-          <h5 style={{ marginBottom: "16px" }}>UniEdTrack</h5>
+          <div style={{ fontWeight: "700", marginBottom: "16px" }}>
+            UniEdTrack
+          </div>
           <nav style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             <Link to="/dashboard">Dashboard</Link>
             <Link to="/issues">Issues / Discussion</Link>
@@ -31,16 +34,16 @@ function App() {
 
         {/* main area where the active route page renders */}
         <main style={{ flex: 1, padding: "16px" }}>
-        <Routes>
-          <Route path='/' element={<Login />} />         
-          <Route path='/register' element={<Signup />} />
-          <Route path='/login' element={<Login />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          {/* Discussion board route opened from the left-side panel */}
-          <Route path="/issues" element={<Issues />} />
-        </Routes>
-      </main>
+          <Routes>
+            <Route path='/' element={<Login />} />         
+            <Route path='/register' element={<Signup />} />
+            <Route path='/login' element={<Login />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            {/* Discussion board route opened from the left-side panel */}
+            <Route path="/issues" element={<Issues />} />
+          </Routes>
+        </main>
       </div>
     </BrowserRouter>
   );
