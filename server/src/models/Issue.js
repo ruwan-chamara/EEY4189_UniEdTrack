@@ -10,14 +10,8 @@ const issueSchema = new mongoose.Schema({
   course: { type: String, default: "", trim: true },
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true },
-  comments: [
-      {
-        authorName: { type: String, default: "User" },
-        text: { type: String, required: true },
-        createdAt: { type: Date, default: Date.now },
-      },
-    ],
-  },
+  comments: [ commentSchema ],
+  }, 
   { timestamps: true }
 );
 
