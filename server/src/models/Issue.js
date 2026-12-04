@@ -2,7 +2,6 @@ const mongoose = require("mongoose");
 
 const issueSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
-  studentEmail: { type: String, trim: true, default: "" },
   course: { type: String, required: true, trim: true },
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true },
