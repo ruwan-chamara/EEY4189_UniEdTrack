@@ -206,7 +206,7 @@ export default function Issues() {
               cursor: "pointer",
             }}
           >
-            ×
+            &times;
           </button>
         </div>
       )}
@@ -224,14 +224,24 @@ export default function Issues() {
         <h2>Start a Thread</h2>
 
         {/* Poster name, author role selector, and course */}
-        <div style={{ display: "flex", gap: "8px", marginBottom: "8px", flexWrap: "wrap" }}>
+        <div 
+          style={{ 
+            display: "flex", 
+            gap: "8px", 
+            marginBottom: "8px", 
+            flexWrap: "wrap" 
+          }}
+        >
           <input
             type="text"
             placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <select value={authorRole} onChange={(e) => setAuthorRole(e.target.value)}>
+          <select 
+            value={authorRole} 
+            onChange={(e) => setAuthorRole(e.target.value)}
+          >
             <option value="Student">Student</option>
             <option value="Lecturer">Lecturer</option>
           </select>
@@ -289,13 +299,13 @@ export default function Issues() {
                   <strong>Course:</strong> {thread.course} ·{" "} 
                 </>
               )}
-              <strong>By:</strong> {thread.name}
+              <strong>By:</strong> {thread.name || "User"}
               <RoleBadge role={thread.authorRole} />
               {thread.createdAt && (
                 <span> · {new Date(thread.createdAt).toLocaleString()}</span>
               )}
             </p>
-            <p>{thread.description}</p>
+            <p style={{ whiteSpace: "pre-wrap" }}>{thread.description}</p>
 
             {/* Existing replies underneath the main thread */}
             <div
@@ -325,7 +335,9 @@ export default function Issues() {
                       <span> · {new Date(cmt.createdAt).toLocaleString()}</span>
                     )}
                   </div>
-                  <p style={{ margin: "4px 0 0 0" }}>{cmt.text}</p>
+                  <p style={{ margin: "4px 0 0 0", whiteSpace: "pre-wrap" }}>
+                    {cmt.text}
+                  </p>
                 </div>
               ))}
 
