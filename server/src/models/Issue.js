@@ -18,6 +18,7 @@ const issueSchema = new mongoose.Schema({
   { timestamps: true }
 );
 
+//Schema for each reply inside the discussion thread
 const commentSchema = new mongoose.Schema({
   authorName: { type: String, required: true, trim: true },
   authorRole: {
@@ -26,6 +27,7 @@ const commentSchema = new mongoose.Schema({
     default: "Student",
   },
   text: { type: String, required: true, trim: true },
+  //automatically record when the reply was created
   createdAt: { type: Date, default: Date.now },
 });
 
