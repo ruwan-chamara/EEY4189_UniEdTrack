@@ -20,6 +20,6 @@ app.get("/", (req, res) => {
 //if the request is to /api/issues, use the issueRoutes
 app.use("/api/issues", issueRoutes);
 
-app.listen(5001,()=>{
+app.listen(process.env.PORT || 5001,()=>{
     console.log("Server start on PORT:5001");
 })
