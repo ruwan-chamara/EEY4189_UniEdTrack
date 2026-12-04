@@ -214,6 +214,7 @@ export default function Issues() {
       {/* Form to start a new thread */}
       <form
         onSubmit={handleCreateThread}
+        noValidate
         style={{
           border: "1px solid #ccc",
           borderRadius: "6px",
@@ -344,6 +345,7 @@ export default function Issues() {
               {/* Reply form under the thread (requires non-empty reply text) */}
               <form
                 onSubmit={(e) => handleAddReply(e, thread._id)}
+                noValidate
                 style={{ marginTop: "8px", display: "flex", gap: "8px", flexWrap: "wrap" }}
               >
                 <input
