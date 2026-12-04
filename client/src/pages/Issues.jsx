@@ -165,9 +165,14 @@ export default function Issues() {
             }}
           >
             <h2>{thread.title}</h2>
+            {/* Only show Course when a course was actually typed */}
             <p>
-              <strong>Course:</strong> {thread.course} · <strong>By:</strong>{" "}
-              {thread.name}
+              {thread.course && (
+                <>
+                  <strong>Course:</strong> {thread.course} ·{" "} 
+                </>
+              )}
+              <strong>By:</strong> {thread.name} 
             </p>
             <p>{thread.description}</p>
           </div>
