@@ -42,6 +42,9 @@ export default function Issues() {
   const [name, setName] = useState("");
   const [authorRole, setAuthorRole] = useState("Student");
 
+  // Stores draft reply text per thread ID so each thread has its own input state
+  const [replyDrafts, setReplyDrafts] = useState({});
+
   // Fetches existing threads from the backend (newest first)
   async function loadThreads() {
     try {
@@ -112,6 +115,60 @@ export default function Issues() {
       await loadThreads();
     } catch {
       setMessage("Error posting discussion thread.");
+    }
+  }
+
+  // Updates draft reply text for a single thread without touching other threads
+  function handleReplyChange(threadId, value) {
+    setReplyDrafts((prev) => ({
+      ...prev,
+      [threadId]: value,
+    }));
+  }
+
+  // Validates non-empty reply text and sends it to POST /api/issues/:id/comments
+  async function handleAddReply(e, threadId) {
+    // Stop normal browser form reload
+    e.preventDefault();
+    setMessage("");
+
+    const replyText = (replyDrafts[threadId] || "").trim();
+
+    // Reply text is required when posting a comment underneath a thread
+    if (!replyText) {
+      setMessage("Please enter a reply before posting.");
+      return;
+    }
+
+    try {
+      // Send reply to backend; authorName, authorRole, and createdAt are recorded
+      const res = await fetch(`${API_BASE}/${threadId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          authorName: name.trim() || "User",
+          authorRole,
+          text: replyText,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.message || "Could not post reply.");
+        return;
+      }
+
+      // Clear only this thread's reply box after saving
+      setReplyDrafts((prev) => ({
+        ...prev,
+        [threadId]: "",
+      }));
+      setMessage("Reply posted.");
+
+      // Refresh threads so the new reply and timestamp appear immediately
+      await loadThreads();
+    } catch {
+      setMessage("Error posting reply.");
     }
   }
 
@@ -235,6 +292,20 @@ export default function Issues() {
                   <p style={{ margin: "4px 0 0 0" }}>{cmt.text}</p>
                 </div>
               ))}
+
+              {/* Reply form under the thread (requires non-empty reply text) */}
+              <form
+                onSubmit={(e) => handleAddReply(e, thread._id)}
+                style={{ marginTop: "8px", display: "flex", gap: "8px", flexWrap: "wrap" }}
+              >
+                <input
+                  type="text"
+                  placeholder="Write a reply *"
+                  value={replyDrafts[thread._id] || ""}
+                  onChange={(e) => handleReplyChange(thread._id, e.target.value)}
+                />
+                <button type="submit">Post Reply</button>
+              </form>
             </div>
           </div>
         ))
