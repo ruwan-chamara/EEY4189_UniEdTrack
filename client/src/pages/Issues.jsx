@@ -40,13 +40,65 @@ export default function Issues() {
     loadThreads();
   }, []);
 
+  // Validates required fields and sends a new thread to POST /api/issues
+  async function handleCreateThread(e) {
+    // Stop normal browser form reload
+    e.preventDefault();
+    setMessage("");
+
+    // Title and description are required to start a thread
+    if (!title.trim()) {
+      setMessage("Title is required.");
+      return;
+    }
+    if (!description.trim()) {
+      setMessage("Description is required.");
+      return;
+    }
+
+    try {
+      // Send new thread data to the backend
+      const res = await fetch(API_BASE, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim() || "User",
+          authorRole,
+          course: course.trim(),
+          title: title.trim(),
+          description: description.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage(data.message || "Could not post discussion thread.");
+        return;
+      }
+
+      // Reset form boxes after saving
+      setName("");
+      setAuthorRole("Student");
+      setCourse("");
+      setTitle("");
+      setDescription("");
+      setMessage("Discussion thread posted.");
+
+      // Refresh the list so the new thread appears on screen
+      await loadThreads();
+    } catch {
+      setMessage("Error posting discussion thread.");
+    }
+  }
+
   return (
     <div style={{ maxWidth: "850px", margin: "20px auto", padding: "12px" }}>
       <h1>Course Discussion Threads</h1>
       {message && <p>{message}</p>}
 
-      {/* box holding inputs*/}
-      <div
+      {/* Form to start a new thread */}
+      <form
+        onSubmit={handleCreateThread}
         style={{
           border: "1px solid #ccc",
           padding: "12px",
@@ -86,7 +138,7 @@ export default function Issues() {
         </div>
 
         {/* Description input box */}
-        <div>
+        <div style={{ marginBottom: "8px" }}>
           <textarea
             placeholder="Description *"
             rows={3}
@@ -94,8 +146,11 @@ export default function Issues() {
             onChange={(e) => setDescription(e.target.value)}
           />
         </div>
-      </div>
 
+        {/* Submit button to post the thread */}
+        <button type="submit">Post Thread</button>
+      </form>
+        
       {/* Existing threads list */}
       {threads.length === 0 ? (
         <p>No discussion threads available.</p>
