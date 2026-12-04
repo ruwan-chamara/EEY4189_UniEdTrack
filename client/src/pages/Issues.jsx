@@ -173,6 +173,9 @@ export default function Issues() {
                 </>
               )}
               <strong>By:</strong> {thread.name} 
+              {thread.createdAt && (
+                <span> · {new Date(thread.createdAt).toLocaleString()}</span>
+              )}
             </p>
             <p>{thread.description}</p>
           </div>
