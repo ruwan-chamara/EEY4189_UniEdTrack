@@ -18,6 +18,17 @@ const issueSchema = new mongoose.Schema({
   { timestamps: true }
 );
 
+const commentSchema = new mongoose.Schema({
+  authorName: { type: String, required: true, trim: true },
+  authorRole: {
+    type: String,
+    enum: ["student", "lecturer"],
+    default: "student",
+  },
+  text: { type: String, required: true, trim: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 const IssueModel = mongoose.model("issues", issueSchema);
 
 module.exports = IssueModel;
