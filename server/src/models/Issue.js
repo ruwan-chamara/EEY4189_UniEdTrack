@@ -1,6 +1,11 @@
 const mongoose = require("mongoose");
 
 const issueSchema = new mongoose.Schema({
+  authorRole: {
+    type: String,
+    enum: ["student", "lecturer"],
+    default: "student",
+  },
   name: { type: String, required: true, trim: true },
   course: { type: String, default: "", trim: true },
   title: { type: String, required: true, trim: true },
