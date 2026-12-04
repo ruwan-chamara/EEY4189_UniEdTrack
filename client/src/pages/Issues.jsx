@@ -9,6 +9,7 @@ function RoleBadge({ role }) {
 
   return (
     <span
+      title="Non-clickable role badge"
       style={{
         display: "inline-block",
         padding: "2px 10px",
@@ -294,7 +295,7 @@ export default function Issues() {
           >
             <h2>{thread.title}</h2>
             {/* Only show Course when a course was actually typed */}
-            <p>
+            <p style={{ fontSize: "14px", color: "#4b5563", marginBottom: "8px" }}>
               {thread.course && (
                 <>
                   <strong>Course:</strong> {thread.course} ·{" "} 
