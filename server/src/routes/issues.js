@@ -45,7 +45,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-// POST /api/issues/:id/comments -> Add a reply with author name and automatic timestamp
+// POST /api/issues/:id/comments -> Add a reply with an automatic timestamp
 router.post("/:id/comments", async (req, res) => {
   try {
     const { authorName, text } = req.body;
