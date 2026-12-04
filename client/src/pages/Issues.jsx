@@ -11,11 +11,11 @@ function RoleBadge({ role }) {
     <span
       style={{
         display: "inline-block",
-        padding: "1px 8px",
+        padding: "2px 10px",
         borderRadius: "999px",
         fontSize: "12px",
         fontWeight: 600,
-        marginLeft: "6px",
+        marginLeft: "8px",
         backgroundColor: isLecturer ? "#dbeafe" : "#dcfce7",
         color: isLecturer ? "#1e40af" : "#166534",
         border: `1px solid ${isLecturer ? "#93c5fd" : "#86efac"}`,
@@ -31,7 +31,7 @@ export default function Issues() {
   // Stores discussion threads loaded from the server
   const [threads, setThreads] = useState([]);
   // Stores a simple message shown on screen
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState({ text: "", isError: false });
 
   // State for the two required fields when starting a thread
   const [title, setTitle] = useState("");
@@ -44,7 +44,6 @@ export default function Issues() {
 
   // Stores draft reply text per thread ID so each thread has its own input state
   const [replyDrafts, setReplyDrafts] = useState({});
-
   // Helper to show a feedback message consistently
   function showFeedback(text, error = false) {
     setMessage(text);
