@@ -3,6 +3,11 @@ const Issue = require("../models/Issue");
 
 const router = express.Router();
 
+// Helper to normalize role safely to either "Lecturer" or "Student"
+function normalizeRole(role) {
+  return role === "Lecturer" ? "Lecturer" : "Student";
+}
+
 // GET /api/issues -> List all issues (newest first)
 router.get("/", async (req, res) => {
   try {
