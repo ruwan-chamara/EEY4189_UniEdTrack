@@ -31,12 +31,12 @@ export default function Issues() {
   // Stores discussion threads loaded from the server
   const [threads, setThreads] = useState([]);
   // Stores a simple message shown on screen
-  const [message, setMessage] = useState({ text: "", isError: false });
+  const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
   // State for the two required fields when starting a thread
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-
   // State for optional course, poster name, and Student/Lecturer role
   const [course, setCourse] = useState("");
   const [name, setName] = useState("");
@@ -44,6 +44,9 @@ export default function Issues() {
 
   // Stores draft reply text per thread ID so each thread has its own input state
   const [replyDrafts, setReplyDrafts] = useState({});
+  const [replyAuthors, setReplyAuthors] = useState({});
+  const [replyRoles, setReplyRoles] = useState({});
+
   // Helper to show a feedback message consistently
   function showFeedback(text, error = false) {
     setMessage(text);
@@ -76,7 +79,6 @@ export default function Issues() {
   async function handleCreateThread(e) {
     // Stop normal browser form reload
     e.preventDefault();
-    showFeedback("", false);
 
     // Title and description are required to start a thread
     if (!title.trim()) {
@@ -135,13 +137,10 @@ export default function Issues() {
   async function handleAddReply(e, threadId) {
     // Stop normal browser form reload
     e.preventDefault();
-    setMessage("");
-
     const replyText = (replyDrafts[threadId] || "").trim();
 
-    // Reply text is required when posting a comment underneath a thread
     if (!replyText) {
-      showFeedback("Please enter a reply before posting.", true);
+      showFeedback("Please write the reply before posting.", true);
       return;
     }
 
@@ -151,23 +150,23 @@ export default function Issues() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          authorName: name.trim() || "User",
-          authorRole,
+          authorName: (replyAuthors[threadId] || "").trim() || "User",
+          authorRole: replyRoles[threadId] || "Student",
           text: replyText,
         }),
       });
 
       const data = await res.json();
+
       if (!res.ok) {
         showFeedback(data.message || "Could not post reply.", true);
         return;
       }
 
       // Clear only this thread's reply box after saving
-      setReplyDrafts((prev) => ({
-        ...prev,
-        [threadId]: "",
-      }));
+      setReplyDrafts((prev) => ({ ...prev, [threadId]: "" }));
+      setReplyAuthors((prev) => ({ ...prev, [threadId]: "" }));
+      setReplyRoles((prev) => ({ ...prev, [threadId]: "Student" }));
       showFeedback("Reply posted.", false);
 
       // Refresh threads so the new reply and timestamp appear immediately
