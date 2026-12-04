@@ -21,14 +21,7 @@ router.get("/", async (req, res) => {
 // POST /api/issues -> validate fields and create a new issue
 router.post("/", async (req, res) => {
   try {
-    const { studentName, studentEmail, course, title, description } = req.body;
-
-    if (!studentName || !studentName.trim()) {
-      return res.status(400).json({ message: "Student name is required." });
-    }
-    if (!course || !course.trim()) {
-      return res.status(400).json({ message: "Course is required." });
-    }
+    const { name, authorRole, course, title, description } = req.body;
 
     if (!title || !title.trim()) {
       return res.status(400).json({ message: "Title is required." });
@@ -39,9 +32,9 @@ router.post("/", async (req, res) => {
     }
 
     const issue = await Issue.create({
-      studentName: studentName.trim(),
-      studentEmail: studentEmail ? studentEmail.trim() : "",
-      course: course.trim(),
+      name: name && name.trim() ? name.trim() : "User",
+      authorRole: normalizeRole(authorRole),
+      course: course ? course.trim() : "",
       title: title.trim(),
       description: description.trim(),
     });

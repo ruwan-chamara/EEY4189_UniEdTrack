@@ -7,7 +7,7 @@ const issueSchema = new mongoose.Schema({
     enum: ["Student", "Lecturer"],
     default: "Student",
   },
-  name: { type: String, default: "", trim: true },
+  name: { type: String, default: "User", trim: true },
   course: { type: String, default: "", trim: true },
   title: { type: String, required: true, trim: true },
   description: { type: String, required: true, trim: true },
@@ -20,7 +20,7 @@ const issueSchema = new mongoose.Schema({
 
 //Schema for each reply inside the discussion thread
 const commentSchema = new mongoose.Schema({
-  authorName: { type: String, default: "", trim: true },
+  authorName: { type: String, default: "User", trim: true },
   authorRole: {
     type: String,
     enum: ["Student", "Lecturer"],
