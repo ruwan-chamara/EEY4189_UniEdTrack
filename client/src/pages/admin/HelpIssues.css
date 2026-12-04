@@ -1,0 +1,71 @@
+.help-page {
+  padding: 30px;
+  background: #f9fafb;
+}
+
+.page-title {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+
+/* Outer card */
+.helpissues-card {
+  display: flex;
+  background: #fff;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 0 0 1px #e5e7eb;
+}
+
+/* Content area */
+.help-content {
+  flex: 1;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+/* Inner cards */
+.inner-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+.inner-card h4 {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.inner-card p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 12px;
+}
+
+/* Buttons */
+.inner-primary-btn {
+  width: 100%;
+  padding: 10px;
+  background: #2c5190;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.inner-primary-btn:hover {
+  background: #1f3e72;
+}

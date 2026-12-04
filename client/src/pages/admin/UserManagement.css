@@ -1,0 +1,83 @@
+/* ================= USER MANAGEMENT ================= */
+
+.users-container {
+  padding: 20px;
+}
+
+/* Header */
+.users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.users-header h1 {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.users-header p {
+  color: #29292a;
+  font-size: 14px;
+}
+
+/* Add User Button */
+.add-user-btn {
+  background: #2f5597;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; 
+  gap: 8px;
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.add-user-btn:hover {
+  background: #24457c;
+}
+
+/* Card */
+.users-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.users-card h3 {
+  margin-bottom: 5px;
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+/* Table */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table th,
+.users-table td {
+  padding: 14px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+  font-size: 14px;
+}
+
+/* Actions */
+.users-table td:last-child {
+  font-size: 18px;
+  cursor: pointer;
+}
