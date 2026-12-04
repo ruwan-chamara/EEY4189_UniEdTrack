@@ -13,6 +13,11 @@ export default function Issues() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
+  // State for optional course, poster name, and Student/Lecturer role
+  const [course, setCourse] = useState("");
+  const [name, setName] = useState("");
+  const [authorRole, setAuthorRole] = useState("Student");
+
   // Fetches existing threads from the backend (newest first)
   async function loadThreads() {
     try {
@@ -40,7 +45,7 @@ export default function Issues() {
       <h1>Course Discussion Threads</h1>
       {message && <p>{message}</p>}
 
-      {/* box holding Title and Description inputs*/}
+      {/* box holding inputs*/}
       <div
         style={{
           border: "1px solid #ccc",
@@ -49,6 +54,26 @@ export default function Issues() {
         }}
       >
         <h2>Start a Thread</h2>
+
+        {/* Poster name, author role selector, and course */}
+        <div style={{ display: "flex", gap: "8px", marginBottom: "8px", flexWrap: "wrap" }}>
+          <input
+            type="text"
+            placeholder="Your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <select value={authorRole} onChange={(e) => setAuthorRole(e.target.value)}>
+            <option value="Student">Student</option>
+            <option value="Lecturer">Lecturer</option>
+          </select>
+          <input
+            type="text"
+            placeholder="Course (optional)"
+            value={course}
+            onChange={(e) => setCourse(e.target.value)}
+          />
+        </div>
 
         {/* Title input box */}
         <div style={{ marginBottom: "8px" }}>
