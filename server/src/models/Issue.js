@@ -1,5 +1,18 @@
 const mongoose = require("mongoose");
 
+//Schema for each reply inside the discussion thread
+const commentSchema = new mongoose.Schema({
+  authorName: { type: String, default: "User", trim: true },
+  authorRole: {
+    type: String,
+    enum: ["Student", "Lecturer"],
+    default: "Student",
+  },
+  text: { type: String, required: true, trim: true },
+  //automatically record when the reply was created
+  createdAt: { type: Date, default: Date.now },
+});
+
 //Schema for each main issue thread 
 const issueSchema = new mongoose.Schema({
   // Role tag (student or lecturer)
@@ -19,18 +32,6 @@ const issueSchema = new mongoose.Schema({
   { timestamps: true }
 );
 
-//Schema for each reply inside the discussion thread
-const commentSchema = new mongoose.Schema({
-  authorName: { type: String, default: "User", trim: true },
-  authorRole: {
-    type: String,
-    enum: ["Student", "Lecturer"],
-    default: "Student",
-  },
-  text: { type: String, required: true, trim: true },
-  //automatically record when the reply was created
-  createdAt: { type: Date, default: Date.now },
-});
 
 const IssueModel = mongoose.model("issues", issueSchema);
 
