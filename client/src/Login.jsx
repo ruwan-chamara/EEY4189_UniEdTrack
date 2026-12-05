@@ -32,6 +32,7 @@ function Login() {
     axios.post('http://localhost:3001/login', { email, password })
       .then(result => {
         console.log(result);
+        
     const testAdminEmail = "admin@uni.com";
 
         if (result.data === "success") {
