@@ -1,6 +1,6 @@
-const StudentModel = require("../models/Students.js");
-const User = require('../models/Students.js');
-const bcrypt = require('bcrypt'); 
+import StudentModel from "../models/Students.js";
+import User from "../models/Students.js";
+import bcrypt from "bcrypt";
 
 // forgot-password
 const forgotPassword = async (req, res) => {
