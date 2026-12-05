@@ -109,7 +109,7 @@ function Login() {
         <div className="text-center text-muted small">
         <div>Student Progress Tracking System</div>
         </div>
-        <div className="mt-1" style={{ fontSize: '0.75rem' }}>
+        <div className="mt-1 text-left" style={{ fontSize: '0.75rem' }}>
         Need help signing in? Contact your administrator
        </div>
         </div>
