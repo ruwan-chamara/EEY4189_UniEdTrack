@@ -1,8 +1,7 @@
-const express = require("express");
-const cors = require("cors");
-//const connectDB = require('./db');
-const connectDB = require('./config/db');
-const authRoutes = require('./routes/authRoutes');
+import express from "express";
+import cors from "cors";
+import connectDB from "./config/db.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 app.use(express.json());
