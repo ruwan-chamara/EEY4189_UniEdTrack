@@ -16,8 +16,6 @@ const forgotPassword = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
         await User.findByIdAndUpdate({ _id: user._id }, { password: hashedPassword });
         
-        // normal pass
-        //await User.findByIdAndUpdate({ _id: user._id }, { password: password });
         
         return res.json({ Status: "Success" });
 
