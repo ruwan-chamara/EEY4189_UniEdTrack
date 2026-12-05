@@ -1,5 +1,5 @@
 
-const mongoose = require("mongoose");
+import mongoose = require("mongoose");
 
 const connectDB = async () => {
     try {
