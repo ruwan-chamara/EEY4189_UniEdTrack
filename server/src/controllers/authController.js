@@ -71,7 +71,8 @@ const register = async (req, res) => {
     }
 };
 
-exports = {
+
+export {
     forgotPassword,
     login,
     register
