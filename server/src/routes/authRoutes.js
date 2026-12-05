@@ -1,6 +1,6 @@
 import express from "express";
 const router = express.Router();
-const { register, login, forgotPassword } = require('../controllers/authController');
+import { register, login, forgotPassword } from "../controllers/authController.js";
 console.log("Auth routes loaded");
 
 router.post('/register', register);
