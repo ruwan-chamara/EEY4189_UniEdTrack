@@ -1,5 +1,6 @@
 .sidebar {
   width: 220px;
+  min-width: 220px;
   background: #1f3f77;
   color: white;
   padding: 20px;
@@ -16,18 +17,29 @@
   gap: 12px;
 }
 
-.menu-item {
+.menu-item,
+.menu-item.active {
   background: transparent;
   border: none;
   color: white;
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
   padding: 12px;
   border-radius: 10px;
   cursor: pointer;
   font-size: 14px;
-  text-decoration: none; 
+  text-decoration: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.menu-item span,
+.menu-item.active span {
+  white-space: nowrap;
+  text-align: left;
 }
 
 .menu-item.active {
