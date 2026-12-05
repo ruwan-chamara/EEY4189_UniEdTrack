@@ -103,7 +103,7 @@ function Login() {
           Sign Up
         </Link>
         <hr className="my-3" />
-        <div className="text-left text-muted small">
+        <div className="text-center text-muted small">
         <div>UniEdTrack</div>
         </div>
         <div className="text-center text-muted small">
