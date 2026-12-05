@@ -1,13 +1,6 @@
-import { useEffect, useState } from "react";
-import { apiRequest } from "../../services/api";
+import { useState } from "react";
 import "./CourseManagement.css";
 import "../../styles/admin/admin-modals.css";
-
-/*
-  Admin - Course Management Page
-  ----------------------------
-  Manage courses and assignments
-*/
 
 const EMPTY_COURSE = {
   courseCode: "",
@@ -20,30 +13,72 @@ const EMPTY_COURSE = {
   status: "Active",
 };
 
-const CourseManagement = () => {
-  const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(true);
+const INITIAL_COURSES = [
+  {
+    _id: "c1",
+    courseCode: "EEY4189",
+    courseName: "Software Design",
+    coordinatorName: "Dr. Sarah Alwis",
+    studentCount: 45,
+    department: "Computer Engineering",
+    semester: "2024/25 Semester 1",
+    credits: 3,
+    status: "Active",
+  },
+  {
+    _id: "c2",
+    courseCode: "EEI4641",
+    courseName: "Database Systems",
+    coordinatorName: "Dr. Sarah Alwis",
+    studentCount: 38,
+    department: "Computer Engineering",
+    semester: "2024/25 Semester 1",
+    credits: 3,
+    status: "Active",
+  },
+  {
+    _id: "c3",
+    courseCode: "MHZ4269",
+    courseName: "Calculus II",
+    coordinatorName: "Dr.R.H.Perera",
+    studentCount: 52,
+    department: "Computer Engineering",
+    semester: "2024/25 Semester 1",
+    credits: 3,
+    status: "Active",
+  },
+  {
+    _id: "c4",
+    courseCode: "EEX3265",
+    courseName: "Computer Networks",
+    coordinatorName: "Dr.R.H.Perera",
+    studentCount: 38,
+    department: "Computer Engineering",
+    semester: "2024/25 Semester 1",
+    credits: 3,
+    status: "Active",
+  },
+];
+
+const CourseManagement = ({ searchQuery = "" }) => {
+  const [courses, setCourses] = useState(INITIAL_COURSES);
   const [feedback, setFeedback] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
   const [form, setForm] = useState(EMPTY_COURSE);
   const [saving, setSaving] = useState(false);
 
-  const loadCourses = async () => {
-    setLoading(true);
-    try {
-      const data = await apiRequest("/admin/courses");
-      setCourses(data.courses || []);
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadCourses();
-  }, []);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredCourses = courses.filter((course) => {
+    if (!normalizedQuery) return true;
+    return (
+      course.courseCode.toLowerCase().includes(normalizedQuery) ||
+      course.courseName.toLowerCase().includes(normalizedQuery) ||
+      course.coordinatorName.toLowerCase().includes(normalizedQuery) ||
+      course.department.toLowerCase().includes(normalizedQuery) ||
+      course.semester.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   const openAddModal = () => {
     setEditingCourse(null);
@@ -66,49 +101,46 @@ const CourseManagement = () => {
     setModalOpen(true);
   };
 
-  const handleSave = async (e) => {
+  const handleSave = (e) => {
     e.preventDefault();
     setSaving(true);
     setFeedback(null);
-    try {
-      const payload = {
-        ...form,
-        studentCount: Number(form.studentCount) || 0,
-        credits: Number(form.credits) || 3,
-      };
 
-      if (editingCourse) {
-        const res = await apiRequest(`/admin/courses/${editingCourse._id}`, {
-          method: "PUT",
-          body: JSON.stringify(payload),
-        });
-        setCourses((prev) =>
-          prev.map((c) => (c._id === editingCourse._id ? res.course : c))
-        );
-        setFeedback({
-          type: "success",
-          message: `Updated ${res.course.courseCode}`,
-        });
-      } else {
-        const res = await apiRequest("/admin/courses", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
-        setCourses((prev) => [...prev, res.course]);
-        setFeedback({
-          type: "success",
-          message: `Added ${res.course.courseCode}`,
-        });
-      }
-      setModalOpen(false);
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    } finally {
-      setSaving(false);
+    const payload = {
+      ...form,
+      courseCode: form.courseCode.trim(),
+      courseName: form.courseName.trim(),
+      coordinatorName: form.coordinatorName.trim(),
+      studentCount: Number(form.studentCount) || 0,
+      credits: Number(form.credits) || 3,
+    };
+
+    if (editingCourse) {
+      const updatedCourse = { ...editingCourse, ...payload };
+      setCourses((prev) =>
+        prev.map((c) => (c._id === editingCourse._id ? updatedCourse : c))
+      );
+      setFeedback({
+        type: "success",
+        message: `Updated ${updatedCourse.courseCode}`,
+      });
+    } else {
+      const newCourse = {
+        ...payload,
+        _id: `course-${Date.now()}`,
+      };
+      setCourses((prev) => [...prev, newCourse]);
+      setFeedback({
+        type: "success",
+        message: `Added ${newCourse.courseCode}`,
+      });
     }
+
+    setSaving(false);
+    setModalOpen(false);
   };
 
-  const handleDelete = async (course) => {
+  const handleDelete = (course) => {
     if (
       !window.confirm(
         `Delete course ${course.courseCode} (${course.courseName})?`
@@ -116,17 +148,13 @@ const CourseManagement = () => {
     ) {
       return;
     }
+
     setFeedback(null);
-    try {
-      await apiRequest(`/admin/courses/${course._id}`, { method: "DELETE" });
-      setCourses((prev) => prev.filter((c) => c._id !== course._id));
-      setFeedback({
-        type: "success",
-        message: `Deleted ${course.courseCode}`,
-      });
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    }
+    setCourses((prev) => prev.filter((c) => c._id !== course._id));
+    setFeedback({
+      type: "success",
+      message: `Deleted ${course.courseCode}`,
+    });
   };
 
   return (
@@ -143,11 +171,7 @@ const CourseManagement = () => {
           className="add-course-btn"
           onClick={openAddModal}
         >
-          <img
-            src="https://img.icons8.com/?size=22&id=3220&format=png&color=FFFFFF"
-            alt="Add"
-            className="btn-icon"
-          />
+          <span className="add-plus">+</span>
           Add Course
         </button>
       </div>
@@ -158,16 +182,14 @@ const CourseManagement = () => {
         </div>
       )}
 
-      {/* ===== Courses TABLE CARD ===== */}
+      {/* ===== COURSES TABLE CARD ===== */}
       <div className="courses-card">
         <h3>Active Courses</h3>
         <p className="card-subtitle">
           All courses currently running in the system
         </p>
 
-        {loading ? (
-          <p>Loading courses...</p>
-        ) : (
+        <div className="courses-table-wrapper">
           <table className="courses-table">
             <thead>
               <tr>
@@ -182,12 +204,16 @@ const CourseManagement = () => {
             </thead>
 
             <tbody>
-              {courses.length === 0 ? (
+              {filteredCourses.length === 0 ? (
                 <tr>
-                  <td colSpan={7}>No courses found.</td>
+                  <td colSpan={7}>
+                    {normalizedQuery
+                      ? `No courses match "${searchQuery}".`
+                      : "No courses found."}
+                  </td>
                 </tr>
               ) : (
-                courses.map((course) => (
+                filteredCourses.map((course) => (
                   <tr key={course._id}>
                     <td>{course.courseCode}</td>
                     <td>{course.courseName}</td>
@@ -200,25 +226,45 @@ const CourseManagement = () => {
                         type="button"
                         className="icon-action-btn"
                         title="Edit course"
+                        aria-label={`Edit ${course.courseCode}`}
                         onClick={() => openEditModal(course)}
                       >
-                        <img
-                          src="https://img.icons8.com/?size=22&id=15042&format=png&color=1A1A1A"
-                          alt="Edit"
-                          className="table-icon"
-                        />
+                        <svg
+                          className="table-action-svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                        </svg>
                       </button>
+
                       <button
                         type="button"
                         className="icon-action-btn"
                         title="Delete course"
+                        aria-label={`Delete ${course.courseCode}`}
                         onClick={() => handleDelete(course)}
                       >
-                        <img
-                          src="https://img.icons8.com/?size=22&id=G3ke6AwujrRv&format=png&color=1A1A1A"
-                          alt="Delete"
-                          className="table-icon"
-                        />
+                        <svg
+                          className="table-action-svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6" />
+                          <path d="M14 11v6" />
+                          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        </svg>
                       </button>
                     </td>
                   </tr>
@@ -226,9 +272,10 @@ const CourseManagement = () => {
               )}
             </tbody>
           </table>
-        )}
+        </div>
       </div>
 
+      {/* ===== ADD / EDIT COURSE MODAL ===== */}
       {modalOpen && (
         <div
           className="admin-modal-backdrop"
@@ -268,6 +315,7 @@ const CourseManagement = () => {
                   onChange={(e) =>
                     setForm({ ...form, courseName: e.target.value })
                   }
+                  placeholder="e.g. Software Design"
                   required
                 />
               </div>
