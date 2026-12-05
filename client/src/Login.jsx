@@ -12,6 +12,7 @@ function Login() {
  useEffect(() => {
  toast("Please enter your registered email & password", {
  id: "login-email-hint",
+ duration: 1000,
   });
 }, []);
 
