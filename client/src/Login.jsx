@@ -105,10 +105,13 @@ function Login() {
         <hr className="my-3" />
         <div className="text-left text-muted small">
         <div>UniEdTrack</div>
+        </div>
+        <div className="text-center text-muted small">
         <div>Student Progress Tracking System</div>
         </div>
+        </div>
       </div>
-    </div>
+    
   );
 }
 export default Login;
