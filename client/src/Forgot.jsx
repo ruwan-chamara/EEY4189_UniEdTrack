@@ -27,6 +27,10 @@ function ForgotPassword() {
           toast.error("please enter your email");
           return;
       }
+      if (!password.trim()) {
+          toast.error("please enter your password");
+          return;
+      }
 
     try {
       const res = await axios.post(
