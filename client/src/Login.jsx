@@ -102,6 +102,7 @@ function Login() {
         <Link to="/register" className="btn btn-default border w-100 bg-secondary text-white rounded-2 text-decoration-none">
           Sign Up
         </Link>
+        <hr className="my-3" />
       </div>
     </div>
   );
