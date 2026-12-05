@@ -1,13 +1,6 @@
-import { useEffect, useState } from "react";
-import { apiRequest } from "../../services/api";
+import { useState } from "react";
 import "./UserManagement.css";
 import "../../styles/admin/admin-modals.css";
-
-/*
-  Admin - User Management Page
-  ----------------------------
-  Manage system users and their roles
-*/
 
 const EMPTY_FORM = {
   name: "",
@@ -19,6 +12,29 @@ const EMPTY_FORM = {
   studentId: "",
 };
 
+const INITIAL_USERS = [
+  {
+    _id: "u1",
+    name: "R. Amarasekara",
+    email: "r.amarasekara@uniedtrack.com",
+    role: "Student",
+    department: "Computer Engineering",
+    status: "Active",
+    studentId: "s2201",
+    lastLogin: "2026-12-05T10:15:00Z",
+  },
+  {
+    _id: "u2",
+    name: "Dr. Sarah Alwis",
+    email: "s.alwis@uniedtrack.com",
+    role: "Coordinator",
+    department: "Computer Engineering",
+    status: "Active",
+    studentId: "",
+    lastLogin: "2026-12-04T15:40:00Z",
+  },
+];
+
 function formatDate(iso) {
   if (!iso) return "Never";
   const d = new Date(iso);
@@ -26,30 +42,26 @@ function formatDate(iso) {
   return d.toISOString().split("T")[0];
 }
 
-const UserManagement = () => {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+const UserManagement = ({ searchQuery = "" }) => {
+  const [users, setUsers] = useState(INITIAL_USERS);
   const [feedback, setFeedback] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
 
-  const loadUsers = async () => {
-    setLoading(true);
-    try {
-      const data = await apiRequest("/admin/users");
-      setUsers(data.users || []);
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadUsers();
-  }, []);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredUsers = users.filter((user) => {
+    if (!normalizedQuery) return true;
+    return (
+      user.name.toLowerCase().includes(normalizedQuery) ||
+      user.email.toLowerCase().includes(normalizedQuery) ||
+      user.role.toLowerCase().includes(normalizedQuery) ||
+      user.department.toLowerCase().includes(normalizedQuery) ||
+      user.status.toLowerCase().includes(normalizedQuery) ||
+      (user.studentId && user.studentId.toLowerCase().includes(normalizedQuery))
+    );
+  });
 
   const openAddModal = () => {
     setEditingUser(null);
@@ -71,58 +83,48 @@ const UserManagement = () => {
     setModalOpen(true);
   };
 
-  const handleSave = async (e) => {
+  const handleSave = (e) => {
     e.preventDefault();
     setSaving(true);
     setFeedback(null);
-    try {
-      const payload = {
-        name: form.name,
-        email: form.email,
-        role: form.role,
-        department: form.department,
-        status: form.status,
-        studentId: form.studentId || undefined,
-      };
-      if (form.password.trim()) {
-        payload.password = form.password;
-      }
 
-      if (editingUser) {
-        const res = await apiRequest(`/admin/users/${editingUser._id}`, {
-          method: "PUT",
-          body: JSON.stringify(payload),
-        });
-        setUsers((prev) =>
-          prev.map((u) => (u._id === editingUser._id ? res.user : u))
-        );
-        setFeedback({ type: "success", message: `Updated ${res.user.name}` });
-      } else {
-        const res = await apiRequest("/admin/users", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
-        setUsers((prev) => [res.user, ...prev]);
-        setFeedback({ type: "success", message: `Added ${res.user.name}` });
-      }
-      setModalOpen(false);
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    } finally {
-      setSaving(false);
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      role: form.role,
+      department: form.department.trim(),
+      status: form.status,
+      studentId: form.role === "Student" ? form.studentId.trim() : "",
+    };
+
+    if (editingUser) {
+      const updatedUser = {
+        ...editingUser,
+        ...payload,
+      };
+      setUsers((prev) =>
+        prev.map((u) => (u._id === editingUser._id ? updatedUser : u))
+      );
+      setFeedback({ type: "success", message: `Updated ${updatedUser.name}` });
+    } else {
+      const newUser = {
+        _id: `user-${Date.now()}`,
+        ...payload,
+        lastLogin: null,
+      };
+      setUsers((prev) => [newUser, ...prev]);
+      setFeedback({ type: "success", message: `Added ${newUser.name}` });
     }
+
+    setSaving(false);
+    setModalOpen(false);
   };
 
-  const handleDelete = async (user) => {
+  const handleDelete = (user) => {
     if (!window.confirm(`Delete user ${user.name} (${user.email})?`)) return;
     setFeedback(null);
-    try {
-      await apiRequest(`/admin/users/${user._id}`, { method: "DELETE" });
-      setUsers((prev) => prev.filter((u) => u._id !== user._id));
-      setFeedback({ type: "success", message: `Deleted ${user.name}` });
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    }
+    setUsers((prev) => prev.filter((u) => u._id !== user._id));
+    setFeedback({ type: "success", message: `Deleted ${user.name}` });
   };
 
   return (
@@ -155,68 +157,68 @@ const UserManagement = () => {
         <h3>System Users</h3>
         <p className="card-subtitle">All registered users in the system</p>
 
-        {loading ? (
-          <p>Loading users...</p>
-        ) : (
-          <table className="users-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Department</th>
-                <th>Status</th>
-                <th>Last Login</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
+        <table className="users-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Last Login</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
 
-            <tbody>
-              {users.length === 0 ? (
-                <tr>
-                  <td colSpan={7}>No users found.</td>
+          <tbody>
+            {filteredUsers.length === 0 ? (
+              <tr>
+                <td colSpan={7}>
+                  {normalizedQuery
+                    ? `No users match "${searchQuery}".`
+                    : "No users found."}
+                </td>
+              </tr>
+            ) : (
+              filteredUsers.map((user) => (
+                <tr key={user._id}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  <td>{user.department}</td>
+                  <td>{user.status}</td>
+                  <td>{formatDate(user.lastLogin)}</td>
+                  <td className="action-icons">
+                    <button
+                      type="button"
+                      className="icon-action-btn"
+                      title="Edit user"
+                      onClick={() => openEditModal(user)}
+                    >
+                      <img
+                        src="https://img.icons8.com/?size=22&id=15042&format=png&color=1A1A1A"
+                        alt="Edit"
+                        className="table-icon"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-action-btn"
+                      title="Delete user"
+                      onClick={() => handleDelete(user)}
+                    >
+                      <img
+                        src="https://img.icons8.com/?size=22&id=G3ke6AwujrRv&format=png&color=1A1A1A"
+                        alt="Delete"
+                        className="table-icon"
+                      />
+                    </button>
+                  </td>
                 </tr>
-              ) : (
-                users.map((user) => (
-                  <tr key={user._id}>
-                    <td>{user.name}</td>
-                    <td>{user.email}</td>
-                    <td>{user.role}</td>
-                    <td>{user.department}</td>
-                    <td>{user.status}</td>
-                    <td>{formatDate(user.lastLogin)}</td>
-                    <td className="action-icons">
-                      <button
-                        type="button"
-                        className="icon-action-btn"
-                        title="Edit user"
-                        onClick={() => openEditModal(user)}
-                      >
-                        <img
-                          src="https://img.icons8.com/?size=22&id=15042&format=png&color=1A1A1A"
-                          alt="Edit"
-                          className="table-icon"
-                        />
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-action-btn"
-                        title="Delete user"
-                        onClick={() => handleDelete(user)}
-                      >
-                        <img
-                          src="https://img.icons8.com/?size=22&id=G3ke6AwujrRv&format=png&color=1A1A1A"
-                          alt="Delete"
-                          className="table-icon"
-                        />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        )}
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
       {modalOpen && (
@@ -335,7 +337,11 @@ const UserManagement = () => {
                   className="admin-btn-primary"
                   disabled={saving}
                 >
-                  {saving ? "Saving..." : editingUser ? "Update User" : "Create User"}
+                  {saving
+                    ? "Saving..."
+                    : editingUser
+                    ? "Update User"
+                    : "Create User"}
                 </button>
               </div>
             </form>
