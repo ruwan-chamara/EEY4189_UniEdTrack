@@ -24,7 +24,7 @@ function ForgotPassword() {
 
     
     if (!email.trim()) {
-          toast.error("Please enter your email!");
+          toast.error("please enter your email");
           return;
       }
 
