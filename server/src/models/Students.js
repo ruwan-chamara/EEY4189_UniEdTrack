@@ -8,4 +8,4 @@ const studentSchema = new mongoose.Schema({
 
 const StudentModel = mongoose.model("students", studentSchema)
 
-module.exports = StudentModel
+export default StudentModel;
