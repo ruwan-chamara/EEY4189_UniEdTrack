@@ -104,7 +104,7 @@ function Login() {
         </Link>
         <hr className="my-3" />
         <div className="text-center text-muted small">
-        <div>UniEdTrack</div>
+        <div><strong>UniEdTrack</strong></div>
         </div>
         <div className="text-center text-muted small">
         <div>Student Progress Tracking System</div>
