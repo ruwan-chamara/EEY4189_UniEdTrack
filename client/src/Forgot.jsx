@@ -22,6 +22,12 @@ function ForgotPassword() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    
+    if (!email.trim()) {
+          toast.error("Please enter your email!");
+          return;
+      }
+
     try {
       const res = await axios.post(
         'http://localhost:3001/forgot-password',
@@ -65,7 +71,7 @@ function ForgotPassword() {
               className="form-control rounded-0"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
+              
             />
           </div>
 
@@ -80,7 +86,7 @@ function ForgotPassword() {
               className="form-control rounded-0"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
+              
             />
           </div>
 
