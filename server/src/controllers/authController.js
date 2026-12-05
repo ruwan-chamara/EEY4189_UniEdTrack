@@ -30,6 +30,7 @@ const forgotPassword = async (req, res) => {
 const login = async (req, res) => {
     const { email, password } = req.body;
     
+
     try {
         const user = await StudentModel.findOne({ email: email });
         if (user) {
@@ -48,6 +49,7 @@ const login = async (req, res) => {
         res.json(err);
     }
 };
+
 
 // register
 const register = async (req, res) => {
