@@ -7,4 +7,4 @@ router.post('/register', register);
 router.post('/login', login);
 router.post('/forgot-password', forgotPassword);
 
-module.exports = router;
+export default router;
