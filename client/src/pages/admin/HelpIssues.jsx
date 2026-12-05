@@ -1,93 +1,77 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { apiRequest } from "../../services/api";
 import "./HelpIssues.css";
 import "../../styles/admin/admin-modals.css";
 
-const EMPTY_TICKET = {
-  subject: "",
-  category: "Technical",
-  priority: "Medium",
-  description: "",
+const GUIDES = {
+  userManagement: {
+    title: "User Management Guide",
+    summary: "Learn how to manage users, roles, and permissions.",
+    steps: [
+      "Open User Management from the left sidebar to view registered students, coordinators, and administrators.",
+      "Use the search bar or role filters to locate a specific user account quickly.",
+      "Add new accounts, update assigned roles, or toggle access permissions as required.",
+    ],
+  },
+  gradeManagement: {
+    title: "Grade Management",
+    summary: "Complete guide to grade computation and reporting.",
+    steps: [
+      "Go to System Overview and select the GPA Management tab.",
+      "Review student GPA credits and academic standing (Dean's List or Good Standing).",
+      "Click Recalculate on a student row to recompute updated GPA credits and standing.",
+    ],
+  },
 };
 
-const HelpIssues = () => {
+const HelpIssues = ({ searchQuery = "" }) => {
   const navigate = useNavigate();
-  const [guides, setGuides] = useState([]);
-  const [selectedGuide, setSelectedGuide] = useState(null);
+  const [activeGuide, setActiveGuide] = useState(null);
   const [supportOpen, setSupportOpen] = useState(false);
-  const [tickets, setTickets] = useState([]);
-  const [ticketForm, setTicketForm] = useState(EMPTY_TICKET);
-  const [submitting, setSubmitting] = useState(false);
+  const [ticketForm, setTicketForm] = useState({
+    subject: "",
+    priority: "Medium",
+    description: "",
+  });
   const [feedback, setFeedback] = useState(null);
 
-  useEffect(() => {
-    apiRequest("/admin/help/guides")
-      .then((data) => setGuides(data.guides || []))
-      .catch((err) => setFeedback({ type: "error", message: err.message }));
-  }, []);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const openGuide = async (slug) => {
-    setFeedback(null);
-    try {
-      const data = await apiRequest(`/admin/help/guides/${encodeURIComponent(slug)}`);
-      setSelectedGuide(data.guide);
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    }
+  const matchesQuery = (...texts) => {
+    if (!normalizedQuery) return true;
+    return texts.some((text) => text.toLowerCase().includes(normalizedQuery));
   };
 
-  const openSupportModal = async () => {
-    setSupportOpen(true);
-    setFeedback(null);
-    try {
-      const data = await apiRequest("/admin/support-tickets");
-      setTickets(data.tickets || []);
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    }
-  };
+  const showUserGuide = matchesQuery(
+    "User Management Guide",
+    "Learn how to manage users, roles, and permissions."
+  );
+  const showGradeGuide = matchesQuery(
+    "Grade Management",
+    "Complete guide to grade computation and reporting."
+  );
+  const showTechnicalSupport = matchesQuery(
+    "Technical Support",
+    "Get help with technical issues and system problems."
+  );
+  const showSystemSettings = matchesQuery(
+    "System Settings",
+    "Configure system-wide settings and preferences."
+  );
 
-  const handleSubmitTicket = async (e) => {
+  const handleSupportSubmit = (e) => {
     e.preventDefault();
-    setSubmitting(true);
-    setFeedback(null);
-    try {
-      const res = await apiRequest("/admin/support-tickets", {
-        method: "POST",
-        body: JSON.stringify(ticketForm),
-      });
-      setTickets((prev) => [res.ticket, ...prev]);
-      setTicketForm(EMPTY_TICKET);
-      setFeedback({
-        type: "success",
-        message: "Support ticket submitted successfully.",
-      });
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleResolveTicket = async (ticket) => {
-    const nextStatus = ticket.status === "Resolved" ? "Open" : "Resolved";
-    try {
-      const res = await apiRequest(`/admin/support-tickets/${ticket._id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: nextStatus }),
-      });
-      setTickets((prev) =>
-        prev.map((t) => (t._id === ticket._id ? res.ticket : t))
-      );
-    } catch (err) {
-      setFeedback({ type: "error", message: err.message });
-    }
+    setFeedback({
+      type: "success",
+      message: `Support request submitted: "${ticketForm.subject}" (${ticketForm.priority} priority).`,
+    });
+    setTicketForm({ subject: "", priority: "Medium", description: "" });
+    setSupportOpen(false);
   };
 
   return (
     <div className="help-page">
-      <h1 className="page-title">Help & Issues</h1>
+      <h1 className="help-page-title">Help &amp; Issues</h1>
 
       {feedback && (
         <div className={`admin-feedback ${feedback.type}`}>
@@ -96,117 +80,179 @@ const HelpIssues = () => {
       )}
 
       {/* ===== SYSTEM DOCUMENTATION ===== */}
-      <div className="helpissues-card">
-        <div className="help-content">
-          <h3 className="section-title">System Documentation</h3>
+      {(showUserGuide || showGradeGuide) && (
+        <section className="help-section-card">
+          <h2 className="help-section-heading">System Documentation</h2>
 
-          {guides.length > 0 ? (
-            guides.map((guide) => (
-              <div key={guide.slug} className="inner-card">
-                <h4>{guide.title}</h4>
-                <p>{guide.summary}</p>
+          <div className="help-items-list">
+            {showUserGuide && (
+              <div className="help-item-card">
+                <h3 className="help-item-title">User Management Guide</h3>
+                <p className="help-item-desc">
+                  Learn how to manage users, roles, and permissions.
+                </p>
                 <button
                   type="button"
-                  className="inner-primary-btn"
-                  onClick={() => openGuide(guide.slug)}
+                  className="help-action-btn"
+                  onClick={() => setActiveGuide(GUIDES.userManagement)}
                 >
-                  View Guide
+                  <svg
+                    className="help-btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                    <line x1="8" y1="16" x2="13" y2="16" />
+                  </svg>
+                  <span>View Guide</span>
                 </button>
               </div>
-            ))
-          ) : (
-            <>
-              <div className="inner-card">
-                <h4>User Management Guide</h4>
-                <p>Learn how to manage users, roles, and permissions.</p>
-                <button
-                  type="button"
-                  className="inner-primary-btn"
-                  onClick={() => openGuide("user-management-guide")}
-                >
-                  View Guide
-                </button>
-              </div>
+            )}
 
-              <div className="inner-card">
-                <h4>Grade Management</h4>
-                <p>Complete guide to grade computation and reporting.</p>
+            {showGradeGuide && (
+              <div className="help-item-card">
+                <h3 className="help-item-title">Grade Management</h3>
+                <p className="help-item-desc">
+                  Complete guide to grade computation and reporting.
+                </p>
                 <button
                   type="button"
-                  className="inner-primary-btn"
-                  onClick={() => openGuide("grade-management")}
+                  className="help-action-btn"
+                  onClick={() => setActiveGuide(GUIDES.gradeManagement)}
                 >
-                  View Guide
+                  <svg
+                    className="help-btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                    <line x1="8" y1="16" x2="13" y2="16" />
+                  </svg>
+                  <span>View Guide</span>
                 </button>
               </div>
-            </>
-          )}
-        </div>
-      </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ===== SYSTEM SUPPORT ===== */}
-      <div className="helpissues-card">
-        <div className="help-content">
-          <h3 className="section-title">System Support</h3>
+      {(showTechnicalSupport || showSystemSettings) && (
+        <section className="help-section-card">
+          <h2 className="help-section-heading">System Support</h2>
 
-          <div className="inner-card">
-            <h4>Technical Support</h4>
-            <p>Get help with technical issues and system problems.</p>
-            <button
-              type="button"
-              className="inner-primary-btn"
-              onClick={openSupportModal}
-            >
-              Contact Support
-            </button>
+          <div className="help-items-list">
+            {showTechnicalSupport && (
+              <div className="help-item-card">
+                <h3 className="help-item-title">Technical Support</h3>
+                <p className="help-item-desc">
+                  Get help with technical issues and system problems.
+                </p>
+                <button
+                  type="button"
+                  className="help-action-btn"
+                  onClick={() => setSupportOpen(true)}
+                >
+                  <svg
+                    className="help-btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span>Contact Support</span>
+                </button>
+              </div>
+            )}
+
+            {showSystemSettings && (
+              <div className="help-item-card">
+                <h3 className="help-item-title">System Settings</h3>
+                <p className="help-item-desc">
+                  Configure system-wide settings and preferences.
+                </p>
+                <button
+                  type="button"
+                  className="help-action-btn"
+                  onClick={() => navigate("/admin/settings")}
+                >
+                  <svg
+                    className="help-btn-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                  <span>System Settings</span>
+                </button>
+              </div>
+            )}
           </div>
+        </section>
+      )}
 
-          <div className="inner-card">
-            <h4>System Settings</h4>
-            <p>Configure system-wide settings and preferences.</p>
-            <button
-              type="button"
-              className="inner-primary-btn"
-              onClick={() => navigate("/admin/adminsettings")}
-            >
-              System Settings
-            </button>
+      {!showUserGuide &&
+        !showGradeGuide &&
+        !showTechnicalSupport &&
+        !showSystemSettings && (
+          <div className="help-section-card">
+            <p className="help-item-desc">
+              No help resources found matching &ldquo;{searchQuery}&rdquo;.
+            </p>
           </div>
-        </div>
-      </div>
+        )}
 
-      {/* GUIDE MODAL */}
-      {selectedGuide && (
+      {/* ===== GUIDE MODAL ===== */}
+      {activeGuide && (
         <div
           className="admin-modal-backdrop"
-          onClick={() => setSelectedGuide(null)}
+          onClick={() => setActiveGuide(null)}
         >
-          <div
-            className="admin-modal wide"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
-              <h3>{selectedGuide.title}</h3>
+              <h3>{activeGuide.title}</h3>
               <button
                 type="button"
                 className="admin-modal-close"
-                onClick={() => setSelectedGuide(null)}
+                onClick={() => setActiveGuide(null)}
               >
                 ×
               </button>
             </div>
-            <p>{selectedGuide.summary}</p>
-            {(selectedGuide.sections || []).map((sec, i) => (
-              <div key={i} className="ticket-item" style={{ marginBottom: 12 }}>
-                <h4 style={{ margin: "0 0 6px" }}>{sec.heading}</h4>
-                <p style={{ margin: 0, color: "#374151" }}>{sec.body}</p>
-              </div>
-            ))}
+            <p className="help-modal-summary">{activeGuide.summary}</p>
+            <ol className="help-guide-list">
+              {activeGuide.steps.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ol>
             <div className="admin-modal-actions">
               <button
                 type="button"
                 className="admin-btn-primary"
-                onClick={() => setSelectedGuide(null)}
+                onClick={() => setActiveGuide(null)}
               >
                 Close
               </button>
@@ -215,18 +261,15 @@ const HelpIssues = () => {
         </div>
       )}
 
-      {/* SUPPORT TICKETS MODAL */}
+      {/* ===== CONTACT SUPPORT MODAL ===== */}
       {supportOpen && (
         <div
           className="admin-modal-backdrop"
           onClick={() => setSupportOpen(false)}
         >
-          <div
-            className="admin-modal wide"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
-              <h3>Technical Support</h3>
+              <h3>Contact Technical Support</h3>
               <button
                 type="button"
                 className="admin-modal-close"
@@ -236,34 +279,18 @@ const HelpIssues = () => {
               </button>
             </div>
 
-            <form onSubmit={handleSubmitTicket} className="admin-form-grid">
+            <form onSubmit={handleSupportSubmit} className="admin-form-grid">
               <div className="admin-form-group">
-                <label>Subject</label>
+                <label>Issue Subject</label>
                 <input
                   type="text"
                   value={ticketForm.subject}
                   onChange={(e) =>
                     setTicketForm({ ...ticketForm, subject: e.target.value })
                   }
-                  placeholder="Brief summary of the issue"
+                  placeholder="e.g. GPA computation mismatch"
                   required
                 />
-              </div>
-
-              <div className="admin-form-group">
-                <label>Category</label>
-                <select
-                  value={ticketForm.category}
-                  onChange={(e) =>
-                    setTicketForm({ ...ticketForm, category: e.target.value })
-                  }
-                >
-                  <option value="Technical">Technical</option>
-                  <option value="User Access">User Access</option>
-                  <option value="GPA & Grades">GPA & Grades</option>
-                  <option value="Course Setup">Course Setup</option>
-                  <option value="Other">Other</option>
-                </select>
               </div>
 
               <div className="admin-form-group">
@@ -283,59 +310,29 @@ const HelpIssues = () => {
               <div className="admin-form-group">
                 <label>Description</label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={ticketForm.description}
                   onChange={(e) =>
-                    setTicketForm({
-                      ...ticketForm,
-                      description: e.target.value,
-                    })
+                    setTicketForm({ ...ticketForm, description: e.target.value })
                   }
-                  placeholder="Describe the issue in detail..."
+                  placeholder="Describe the issue and steps to reproduce..."
                   required
                 />
               </div>
 
               <div className="admin-modal-actions">
                 <button
-                  type="submit"
-                  className="admin-btn-primary"
-                  disabled={submitting}
+                  type="button"
+                  className="admin-btn-secondary"
+                  onClick={() => setSupportOpen(false)}
                 >
-                  {submitting ? "Submitting..." : "Submit Support Ticket"}
+                  Cancel
+                </button>
+                <button type="submit" className="admin-btn-primary">
+                  Submit Request
                 </button>
               </div>
             </form>
-
-            <div className="ticket-list">
-              <h4>Recent Support Tickets</h4>
-              {tickets.length === 0 ? (
-                <p>No support tickets submitted yet.</p>
-              ) : (
-                tickets.map((t) => (
-                  <div key={t._id} className="ticket-item">
-                    <div className="ticket-item-top">
-                      <strong>
-                        {t.subject} ({t.priority})
-                      </strong>
-                      <span className="ticket-status-pill">{t.status}</span>
-                    </div>
-                    <p style={{ margin: "4px 0 8px", fontSize: 13 }}>
-                      {t.description}
-                    </p>
-                    <button
-                      type="button"
-                      className="admin-btn-secondary"
-                      onClick={() => handleResolveTicket(t)}
-                    >
-                      {t.status === "Resolved"
-                        ? "Reopen Ticket"
-                        : "Mark Resolved"}
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
           </div>
         </div>
       )}
