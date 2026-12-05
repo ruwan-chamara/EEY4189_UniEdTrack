@@ -15,7 +15,7 @@ function ForgotPassword() {
   toast('Please enter the registered email address', {
   id: 'forgot-email-hint',
   
-   duration: 4000,
+   duration: 1000,
   })
 }, [])
 
