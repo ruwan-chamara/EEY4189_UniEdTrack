@@ -1,0 +1,152 @@
+.users-container {
+  max-width: 960px;
+  text-align: left;
+  padding-bottom: 24px;
+}
+
+/* Page Header */
+.users-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.users-header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+.users-header p {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #111827;
+  text-align: left;
+}
+
+/* Primary Add User Button */
+.add-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #2f5597;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 24px;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.add-user-btn:hover {
+  background-color: #234278;
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* System Users Card */
+.users-card {
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  padding: 24px 28px 32px 28px;
+  background-color: #ffffff;
+  text-align: left;
+}
+
+.users-card h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #000000;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.card-subtitle {
+  font-size: 13px;
+  color: #111827;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+/* Users Table */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: #111827;
+  text-align: left;
+}
+
+.users-table th {
+  font-weight: 500;
+  color: #000000;
+  text-align: left;
+  padding: 10px 12px 14px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.users-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+  text-align: left;
+}
+
+/* Row Action Icons */
+.action-icons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-action-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: background-color 0.15s;
+}
+
+.icon-action-btn:hover {
+  background-color: #f3f4f6;
+}
+
+.table-icon {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .users-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-user-btn {
+    margin-top: 8px;
+    justify-content: center;
+  }
+
+  .users-card {
+    padding: 18px 16px 24px 16px;
+    overflow-x: auto;
+  }
+}
