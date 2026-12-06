@@ -1,6 +1,6 @@
-const StudentModel = require("../models/Students.js");
-const User = require('../models/Students.js');
-const bcrypt = require('bcrypt'); 
+import StudentModel from "../models/Students.js";
+import User from "../models/Students.js";
+import bcrypt from "bcrypt";
 
 // forgot-password
 const forgotPassword = async (req, res) => {
@@ -16,8 +16,6 @@ const forgotPassword = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
         await User.findByIdAndUpdate({ _id: user._id }, { password: hashedPassword });
         
-        // normal pass
-        //await User.findByIdAndUpdate({ _id: user._id }, { password: password });
         
         return res.json({ Status: "Success" });
 
@@ -32,6 +30,7 @@ const forgotPassword = async (req, res) => {
 const login = async (req, res) => {
     const { email, password } = req.body;
     
+
     try {
         const user = await StudentModel.findOne({ email: email });
         if (user) {
@@ -50,6 +49,7 @@ const login = async (req, res) => {
         res.json(err);
     }
 };
+
 
 // register
 const register = async (req, res) => {
@@ -71,7 +71,8 @@ const register = async (req, res) => {
     }
 };
 
-module.exports = {
+
+export {
     forgotPassword,
     login,
     register

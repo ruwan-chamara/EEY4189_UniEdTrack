@@ -12,6 +12,7 @@ function Login() {
  useEffect(() => {
  toast("Please enter your registered email & password", {
  id: "login-email-hint",
+ duration: 1000,
   });
 }, []);
 
@@ -31,9 +32,19 @@ function Login() {
     axios.post('http://localhost:3001/login', { email, password })
       .then(result => {
         console.log(result);
+        
+    const testAdminEmail = "admin@uni.com";
+
         if (result.data === "success") {
           toast.success("Login Successfully!");
-          navigate('/dashboard');
+          //navigate('/dashboard');
+          const enteredEmail = email.trim().toLowerCase();
+      if (enteredEmail === testAdminEmail.toLowerCase()) {
+        navigate('/admin-dashboard');
+      } else {
+        navigate('/dashboard');
+      }
+         
         }else{
           toast.error("Login failed! Check them and try again");
 
@@ -98,12 +109,20 @@ function Login() {
           </p>
         </form>
 
-        <p className='text-center mt-3'>Don't have an account</p>
+        <p className='text-center mt-2'>Don't have an account</p>
         <Link to="/register" className="btn btn-default border w-100 bg-secondary text-white rounded-2 text-decoration-none">
           Sign Up
         </Link>
+        <hr className="my-3" />
+        <div className="text-center text-muted small">
+        <div><strong>UniEdTrack</strong></div>
+        </div>
+        <div className="text-center text-muted small">
+        <div>Student Progress Tracking System</div>
+        </div>
+        </div>
       </div>
-    </div>
+    
   );
 }
 export default Login;
