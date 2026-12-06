@@ -1,5 +1,5 @@
-const express = require("express");
-const Issue = require("../models/Issue");
+import express from 'express';
+import Issue from '../models/Issue.js';
 
 const router = express.Router();
 
@@ -72,4 +72,5 @@ router.post("/:id/comments", async (req, res) => {
     res.status(400).json({ message: "Could not add reply." });
   }
 });
-module.exports = router;
+
+export default router;
