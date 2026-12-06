@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from 'mongoose';
 
 //Schema for each reply inside the discussion thread
 const commentSchema = new mongoose.Schema({
@@ -35,4 +35,4 @@ const issueSchema = new mongoose.Schema({
 
 const IssueModel = mongoose.model("issues", issueSchema);
 
-module.exports = IssueModel;
+export default IssueModel;
