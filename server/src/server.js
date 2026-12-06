@@ -1,8 +1,9 @@
-const express = require("express");
-const dotenv = require("dotenv");
-const connectDB = require("./config/db");
-const issueRoutes = require("./routes/issues");
-const cors = require("cors");
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import { connectDB } from './config/db.js';
+import issueRoutes from './routes/issues.js';
+
 
 dotenv.config()
 
@@ -20,6 +21,7 @@ app.get("/", (req, res) => {
 //if the request is to /api/issues, use the issueRoutes
 app.use("/api/issues", issueRoutes);
 
-app.listen(process.env.PORT || 5001,()=>{
-    console.log("Server start on PORT:5001");
-})
+const PORT = process.env.PORT || 5001;
+app.listen(PORT, () => {
+  console.log(`Server start on PORT:${PORT}`);
+});
