@@ -1,79 +1,79 @@
-import StudentModel from "../models/Students.js";
-import User from "../models/Students.js";
-import bcrypt from "bcrypt";
+import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
+import { User } from '../models/User.js';
+import { handleError } from '../utils/handleError.js';
+import { sendMail } from '../utils/mailer.js';
 
-// forgot-password
-const forgotPassword = async (req, res) => {
+// Only send safe fields to the browser (never the password)
+const safeUser = (u) => ({
+  id: u._id, name: u.name, email: u.email, role: u.role, studentId: u.studentId,
+});
+
+export const register = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email and password are required.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    }
+
+    const exists = await User.findOne({ email: email.toLowerCase().trim() });
+    if (exists) {
+      return res.status(409).json({ message: 'This email is already registered.' });
+    }
+
+    const user = await User.create({ name, email, password, role: 'student' });   // always a student
+    res.status(201).json({ message: 'Registered', user: safeUser(user) });
+  } catch (err) {
+    handleError(err, res);
+  }
+};
+
+export const login = async (req, res) => {
+  try {
     const { email, password } = req.body;
 
-    try {
-        const user = await User.findOne({ email: email });
-        if (!user) {
-            return res.json({ Status: "User not existed" });
-        }
-
-        // encrypt pass
-        const hashedPassword = await bcrypt.hash(password, 10);
-        await User.findByIdAndUpdate({ _id: user._id }, { password: hashedPassword });
-        
-        
-        return res.json({ Status: "Success" });
-
-    } catch (err) {
-        console.log(err);
-        res.json({ Status: "Server Error" });
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required.' });
     }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
+    if (!user) {
+      return res.status(401).json({ message: 'Email or password is incorrect.' });
+    }
+
+    const passwordOk = await user.matches(password);
+    if (!passwordOk) {
+      return res.status(401).json({ message: 'Email or password is incorrect.' });
+    }
+
+    // The token is like a wristband: the browser shows it on every later request
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '8h' });
+    res.json({ token, user: safeUser(user) });
+  } catch (err) {
+    handleError(err, res);
+  }
 };
 
+export const forgotPassword = async (req, res) => {
+  try {
+    const email = (req.body.email || '').toLowerCase().trim();
+    const user = await User.findOne({ email });
 
-// login
-const login = async (req, res) => {
-    const { email, password } = req.body;
-    
-
-    try {
-        const user = await StudentModel.findOne({ email: email });
-        if (user) {
-            
-            const isPasswordValid = await bcrypt.compare(password, user.password);
-            
-            if (isPasswordValid) {
-                res.json("success");
-            } else {
-                res.json("password is incorrect");
-            }
-        } else {
-            res.json("no record existed");
-        }
-    } catch (err) {
-        res.json(err);
+    if (!user) {
+      return res.status(404).json({ message: 'No account found for this email.' });
     }
-};
 
+    const newPassword = crypto.randomBytes(6).toString('base64url');
+    user.password = newPassword;     // User.js hashes it automatically when saving
+    await user.save();
 
-// register
-const register = async (req, res) => {
-    try {
-        const { name, email, password } = req.body;
-        
-        const hashedPassword = await bcrypt.hash(password, 10);
-        
-        const student = await StudentModel.create({
-            name,
-            email,
-            password: hashedPassword
-        });
-
-        res.json(student);
-    } catch (err) {
-        console.log(err);
-        res.json({ Status: "Server Error" });
-    }
-};
-
-
-export {
-    forgotPassword,
-    login,
-    register
+    await sendMail(user.email, 'UniEdTrack: your new password', `Your new password is: ${newPassword}`);
+    res.json({ message: 'A new password has been sent to your email.' });
+  } catch (err) {
+    handleError(err, res);
+  }
 };
