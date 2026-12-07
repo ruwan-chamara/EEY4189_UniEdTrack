@@ -1,23 +1,33 @@
 import jwt from 'jsonwebtoken';
+import { User } from '../models/User.js';
 
-export const auth = (req, res, next) => {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) return res.status(401).json({ message: 'Unauthorized' });
-
+// Guard 1: is the person logged in?
+export const auth = async (req, res, next) => {
   try {
-    const secret = process.env.JWT_SECRET || 'secret';
-    req.user = jwt.verify(token, secret);
-    next();
-  } catch {
-    res.status(401).json({ message: 'Invalid token' });
+    const header = req.headers.authorization || '';
+    const token = header.replace('Bearer ', '');
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);   // fails if fake or expired
+    const user = await User.findById(decoded.id);
+
+    if (!user) {
+      return res.status(401).json({ message: 'Please log in again.' });
+    }
+
+    req.user = user;   // remember who it is for the next guard
+    next();            // "go ahead"
+  } catch (err) {
+    res.status(401).json({ message: 'Please log in again.' });
   }
 };
 
-export const allow = (...roles) => (req, res, next) => {
-  if (!req.user) return res.status(401).json({ message: 'Unauthorized' });
-  if (roles.length && !roles.includes(req.user.role)) {
-    return res.status(403).json({ message: 'Forbidden' });
-  }
-  next();
+// Guard 2: is their role allowed?
+export const allow = (...roles) => {
+  return (req, res, next) => {
+    if (roles.includes(req.user.role)) {
+      next();
+    } else {
+      res.status(403).json({ message: 'You do not have permission to do this.' });
+    }
+  };
 };
