@@ -21,10 +21,10 @@ A web application that replaces manual, spreadsheet-based grade management at **
 
 ## Developers
 
-K.M.J.S. Kumaranayake /n
-R.R.M.K.G.R.C. Rajapaksha /n
-J.D.S.D. Jayakody  /n
-R.B.S. Premathilake /n
+|K.M.J.S. Kumaranayake |
+|R.R.M.K.G.R.C. Rajapaksha |
+|J.D.S.D. Jayakody  |
+|R.B.S. Premathilake | 
 
 **Client:** Colombo International University (CIU)
 
