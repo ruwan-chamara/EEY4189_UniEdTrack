@@ -17,7 +17,7 @@ const courseSchema = new Schema(
     },
     credits: {
       type: Number,
-      default: 0,
+      default: 3,
       min: 1,
     },
     semester: {
