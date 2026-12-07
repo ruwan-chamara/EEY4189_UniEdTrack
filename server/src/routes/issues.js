@@ -1,76 +1,87 @@
-import express from 'express';
-import Issue from '../models/Issue.js';
+import { Router } from 'express';
+import { Issue, Course } from '../models/index.js';
+import { auth, allow } from '../middleware/auth.js';
+import { ah, httpError } from '../utils/ah.js';
 
-const router = express.Router();
+const r = Router();
+r.use(auth);
 
-// Helper to normalize role safely to either "Lecturer" or "Student"
-function normalizeRole(role) {
-  return role === "Lecturer" ? "Lecturer" : "Student";
+async function visible(user, issue) {
+  if (user.role === 'admin') return true;
+  const c = await Course.findById(issue.course);
+  return (
+    c && (String(c.coordinator) === String(user._id) || c.students.some((s) => String(s) === String(user._id)))
+  );
 }
 
-// GET /api/issues -> List all issues (newest first)
-router.get("/", async (req, res) => {
-  try {
-    const issues = await Issue.find().sort({ createdAt: -1 });
-    res.json(issues);
-  } catch (err) {
-    res.status(500).json({ message: "Failed to load issues." });
-  }
-});
-
-// POST /api/issues -> validate fields and create a new issue
-router.post("/", async (req, res) => {
-  try {
-    const { name, authorRole, course, title, description } = req.body;
-
-    if (!title || !title.trim()) {
-      return res.status(400).json({ message: "Title is required." });
+r.get('/', ah(async (req, res) => {
+    const u = req.user;
+    let f = {};
+    if (u.role !== 'admin') {
+      const cs = await Course.find
+      (u.role === 'coordinator' ? { coordinator: u._id } : { students: u._id }).select('_id');
+      f = { course: { $in: cs.map((c) => c._id) } };
     }
+    if (req.query.course) f.course = req.query.course;
+    res.json(
+      await Issue.find(f)
+        .populate('student', 'name studentId')
+        .populate('course', 'code name')
+        .sort({ updatedAt: -1 })
+    );
+  })
+);
 
-    if (!description || !description.trim()) {
-      return res.status(400).json({ message: "Description is required." });
+r.post('/', allow('student'), ah(async (req, res) => {
+    const { course, title, description } = req.body;
+    if (!description?.trim()) {
+      throw httpError(400, 'This field is required. Please describe your problem');
     }
-
+    const c = await Course.findOne({ _id: course, students: req.user._id });
+    if (!c) {
+      throw httpError(400, 'Choose one of your enrolled courses.');
+    }
     const issue = await Issue.create({
-      name: name && name.trim() ? name.trim() : "User",
-      authorRole: normalizeRole(authorRole),
-      course: course ? course.trim() : "",
-      title: title.trim(),
+      student: req.user._id,
+      course,
+      title: title?.trim() || 'Grade concern',
       description: description.trim(),
     });
-
     res.status(201).json(issue);
-  } catch (err) {
-    res.status(400).json({ message: "Could not create issue." });
-  }
-});
+  })
+);
 
-// POST /api/issues/:id/comments -> Add a reply with an automatic timestamp
-router.post("/:id/comments", async (req, res) => {
-  try {
-    const { authorName, authorRole, text } = req.body;
-
-    if (!text || !text.trim()) {
-      return res.status(400).json({ message: "Reply text is required." });
-    }
-    
+r.patch('/:id/status', allow('admin', 'coordinator'), ah(async (req, res) => {
     const issue = await Issue.findById(req.params.id);
-    if (!issue) {
-      return res.status(404).json({ message: "Issue not found." });
+    if (!issue || !(await visible(req.user, issue))) {
+      throw httpError(404, 'Issue not found.');
     }
+    if (!['open', 'in_review', 'resolved'].includes(req.body.status)) {
+      throw httpError(400, 'Invalid status.');
+    }
+    issue.status = req.body.status;
+    await issue.save();
+    res.json(issue);
+  })
+);
 
+r.post('/:id/comments', ah(async (req, res) => {
+    const issue = await Issue.findById(req.params.id);
+    if (!issue || !(await visible(req.user, issue))) {
+      throw httpError(404, 'Issue not found.');
+    }
+    const { text } = req.body;
+    if (!text?.trim()) {
+      throw httpError(400, 'Comment cannot be empty.');
+    }
     issue.comments.push({
-      authorName: authorName && authorName.trim() ? authorName.trim() : "User",
-      authorRole: normalizeRole(authorRole),
+      author: req.user._id,
+      authorName: req.user.name,
       text: text.trim(),
-      createdAt: new Date(),
     });
-
     await issue.save();
     res.status(201).json(issue);
-  } catch (err) {
-    res.status(400).json({ message: "Could not add reply." });
-  }
-});
+  })
+);
 
-export default router;
+export default r;
