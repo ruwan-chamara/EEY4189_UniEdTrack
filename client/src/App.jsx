@@ -1,38 +1,43 @@
+import "bootstrap/dist/css/bootstrap.min.css";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import Dashboard from "./Dashboard.jsx";
+import ForgotPassword from "./Forgot.jsx";
+import Login from "./Login.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
+import AdminSettings from "./pages/admin/AdminSettings.jsx";
+import CourseManagement from "./pages/admin/CourseManagement.jsx";
+import HelpIssues from "./pages/admin/HelpIssues.jsx";
+import SystemOverview from "./pages/admin/SystemOverview.jsx";
+import UserManagement from "./pages/admin/UserManagement.jsx";
 
-import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-
-// ADMIN PAGES
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import SystemOverview from "./pages/admin/SystemOverview";
-import UserManagement from "./pages/admin/UserManagement";
-import CourseManagement from "./pages/admin/CourseManagement";
-import HelpIssues from "./pages/admin/HelpIssues";
-import AdminSettings from "./pages/admin/AdminSettings";
-
-// Main application component
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Redirect the home page to the Admin Dashboard */}
-        <Route path="/" element={<Navigate to="/admin" replace />} />
-
-        {/* ADMIN ROUTES */}
-        <Route path="/admin" element={<AdminDashboard />}>
-          {/* Default Admin page */}
+      <>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/admin" element={<AdminDashboard />}>
+            <Route index element={<SystemOverview />} />
+            <Route path="coursemanagement" element={<CourseManagement />} />
+            <Route path="usermanagement" element={<UserManagement />} />
+            <Route path="helpissues" element={<HelpIssues />} />
+            <Route path="adminsettings" element={<AdminSettings />} />
+          </Route>
+          <Route path="/admin-dashboard" element={<AdminDashboard />}>
           <Route index element={<SystemOverview />} />
-
-          {/* Admin navigation pages */}
-          <Route path="usermanagement" element={<UserManagement />} />
-          <Route path="coursemanagement" element={<CourseManagement />} />
-          <Route path="helpissues" element={<HelpIssues />} />
-          <Route path="adminsettings" element={<AdminSettings />} />
-        </Route>
-
-        {/* Redirect unknown URLs to Admin Dashboard */}
-        <Route path="*" element={<Navigate to="/admin" replace />} />
-      </Routes>
+            <Route path="coursemanagement" element={<CourseManagement />} />
+            <Route path="usermanagement" element={<UserManagement />} />
+            <Route path="helpissues" element={<HelpIssues />} />
+            <Route path="adminsettings" element={<AdminSettings />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+        <Toaster position="top-right" />
+      </>
     </BrowserRouter>
   );
 }
