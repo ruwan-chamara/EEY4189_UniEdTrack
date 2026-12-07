@@ -25,41 +25,43 @@ export function Login() {
   };
 
   return (
-    <div>
-      <h1> Welcome back </h1>
-      <p> Enter your credentials to access your dashboard. </p>
+    <div className="login">
+      <div className="card">
+        <h1> Welcome back </h1>
+        <p className="muted"> Enter your credentials to access your dashboard. </p>
 
-      <form onSubmit={submit} noValidate>
-        <div>
-          <label htmlFor="login-email"> Email</label>
-          <input
-            id="login-email"
-            type="email"
-            value={f.email}
-            onChange={(e) => setF({ ...f, email: e.target.value })}
-            autoComplete= "username"
-          />
-          {req.email && <p>! This is a required field</p>}
-        </div>
+        <form onSubmit={submit} noValidate>
+          <div>
+            <label htmlFor="login-email"> Email</label>
+            <input
+              id="login-email"
+              type="email"
+              value={f.email}
+              onChange={(e) => setF({ ...f, email: e.target.value })}
+              autoComplete= "username"
+            />
+            {req.email && <p>! This is a required field</p>}
+          </div>
 
-        <div>
-          <label htmlFor="login-password"> Password </label>
-          <input
-            id="login-password"
-            type= "password"
-            value={f.password}
-            onChange={(e) => setF({ ...f, password: e.target.value })}
-            autoComplete="current-password"
-          />
-          {req.password && <p>! This is a required field</p>}
-        </div>
+          <div>
+            <label htmlFor="login-password"> Password </label>
+            <input
+              id="login-password"
+              type= "password"
+              value={f.password}
+              onChange={(e) => setF({ ...f, password: e.target.value })}
+              autoComplete="current-password"
+            />
+            {req.password && <p>! This is a required field</p>}
+          </div>
 
-        {err && <p>{err}</p>}
-
-        <button type= "submit" className="btn">
-          Sign in
-        </button>
-      </form>
+          {err && <p>{err}</p>}
+          <br></br>
+          <button type= "submit" className="btn">
+            Sign in
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
