@@ -5,6 +5,7 @@ import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
 import myCourseRouter from "./routes/myCourse.js";
 import studentRoutes from "./routes/studentRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use(cors());
 app.use("/api/auth", authRoutes);
 app.use("/api/my-courses", myCourseRouter);
 app.use("/api/students", studentRoutes);
+app.use("/api/users", userRoutes);
 
 const startServer = async () => {
   try {

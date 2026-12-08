@@ -28,6 +28,7 @@ const courseSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'User',
     },
+    department: { type: String, default: 'Computer Engineering' },
     students: [
       {
         type: Schema.Types.ObjectId,

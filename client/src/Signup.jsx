@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link,useNavigate} from 'react-router-dom'
-import axios from 'axios'
+import api, { errMsg } from './api.js' 
 import toast from 'react-hot-toast'
 
 function Signup() {
@@ -9,43 +9,17 @@ function Signup() {
     const [password, setPassword] = useState("")
     const navigate = useNavigate()
 
+const handleSubmit = (e) => {
+  e.preventDefault()
+  if (!name.trim()) return toast.error('Please enter your name!')
+  if (!email.trim()) return toast.error('Please enter your email!')
+  if (!password.trim()) return toast.error('Please enter your password!')
+  if (password.length < 6) return toast.error('Minimum 6 characters required')
 
-    const handleSubmit = (e) => {
-    e.preventDefault()
-
-    axios.post('http://localhost:5001/register', { name, email, password })
-    if (!name.trim()) {
-            toast.error("Please enter your name!");
-            return;
-        }
-    
-    if (!email.trim()) {
-        toast.error("Please enter your email!");
-        return;
-        }
-        
-    if (!password.trim()) {
-        toast.error("Please enter your password!");
-        return;
-        }    
-
-    if (password.length < 6) {
-        toast.error("Minimum 6 characters required");
-        return;
-        }    
-
-    axios.post('http://localhost:3001/register', { name, email, password })
-    .then(result => {
-    console.log(result)
-    toast.success('Registration successful!')
-    navigate('/login')
-    })
-
-    .catch(err => console.log(err))
-   toast.error(err.response?.data?.message || 'Registration failed')
-
-
-    }
+  api.post('/auth/register', { name, email, password })
+    .then(() => { toast.success('Registration successful!'); navigate('/login') })
+    .catch((err) => toast.error(errMsg(err)))
+}
   return (
     <div>
   <div className='d-flex justify-content-center align-items-center bg-secondary vh-100'>

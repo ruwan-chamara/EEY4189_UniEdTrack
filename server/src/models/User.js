@@ -9,6 +9,9 @@ const userSchema = new mongoose.Schema({
   studentId: { type: String, unique: true, sparse: true },
   registrationNumber: String,
   year: Number,
+  department: { type: String, default: 'Computer Engineering' },
+  status: { type: String, enum: ['Active', 'Inactive', 'Locked'], default: 'Active' },
+  lastLogin: Date,
 }, { timestamps: true });
 
 // Hash the password automatically whenever it is set or changed

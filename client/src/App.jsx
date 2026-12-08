@@ -11,7 +11,7 @@ import CourseManagement from "./pages/admin/CourseManagement";
 import UserManagement from "./pages/admin/UserManagement";
 import HelpIssues from "./pages/admin/HelpIssues";
 import AdminSettings from "./pages/admin/AdminSettings";
-
+import ProtectedRoute from './ProtectedRoute.jsx';
 
 
 function App() {
@@ -24,21 +24,16 @@ function App() {
   <Route path='/login' element={<Login />} />
   <Route path='/dashboard' element={<Dashboard />} />
   <Route path="/forgot-password" element={<ForgotPassword />} />
-
-  <Route path="/admin" element={<AdminDashboard />}>
-    <Route index element={<SystemOverview />} />
-    <Route path="coursemanagement" element={<CourseManagement />} />
-    <Route path="usermanagement" element={<UserManagement />} />
-    <Route path="helpissues" element={<HelpIssues />} />
-    <Route path="adminsettings" element={<AdminSettings />} />
-    </Route>
-
+    <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+<Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>}>
+  <Route index element={<SystemOverview />} />
+  <Route path="coursemanagement" element={<CourseManagement />} />
+  <Route path="usermanagement" element={<UserManagement />} />
+  <Route path="helpissues" element={<HelpIssues />} />
+  <Route path="adminsettings" element={<AdminSettings />} />
+</Route>
     <Route path="/admin-dashboard" element={<AdminDashboard />}>
-    <Route index element={<SystemOverview />} />
-    <Route path="coursemanagement" element={<CourseManagement />} />
-    <Route path="usermanagement" element={<UserManagement />} />
-    <Route path="helpissues" element={<HelpIssues />} />
-    <Route path="adminsettings" element={<AdminSettings />} />
+
     </Route>
      </Routes>
           
