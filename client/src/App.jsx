@@ -1,59 +1,44 @@
-import { Routes, Route, NavLink, Navigate, useNavigate } from "react-router-dom";
-import { Login } from "./pages/Auth.jsx";
-import { useAuth } from './auth.jsx';
-
-// Import new Issues discussion board page
-import Issues from "./pages/Issues.jsx";
-
-function Shell() {
-  const {user, logout} = useAuth();
-  const nav = useNavigate();
-  const isStudent = user.role === 'student';
-  const issuesPath = isStudent ? '/help' : '/issues';
+import "bootstrap/dist/css/bootstrap.min.css";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import Dashboard from "./Dashboard.jsx";
+import ForgotPassword from "./Forgot.jsx";
+import Login from "./Login.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
+import AdminSettings from "./pages/admin/AdminSettings.jsx";
+import CourseManagement from "./pages/admin/CourseManagement.jsx";
+import HelpIssues from "./pages/admin/HelpIssues.jsx";
+import SystemOverview from "./pages/admin/SystemOverview.jsx";
+import UserManagement from "./pages/admin/UserManagement.jsx";
 
   return (
-    <div className="shell">
-      <nav className="side" aria-label ="Main">
-        <div className= "brand">
-          UniEd<span>Track</span>
-          <small> {user.role} </small>
-        </div>
-        <NavLink to={issuesPath}>
-          {isStudent ? 'Help & Issues' : 'Issues'}
-        </NavLink>
-        <div className="grow" />
-        <button
-          onClick={() => {
-            logout();
-            nav('/login');
-          }}>
-          Log out
-        </button>
-      </nav>
-      
-      <main className="main">
-        <div className="top">
-          <div className="who">
-            {user.name}
-            <small> {user.studentId || user.role}</small>
-          </div>
-        </div>
+    <BrowserRouter>
+      <>
         <Routes>
-          <Route path="/help" element= {<Issues />} />
-          <Route path="/issues" element= {<Issues />} />
-          <Route path="*" element= {<Navigate to={issuesPath} />} />
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/admin" element={<AdminDashboard />}>
+            <Route index element={<SystemOverview />} />
+            <Route path="coursemanagement" element={<CourseManagement />} />
+            <Route path="usermanagement" element={<UserManagement />} />
+            <Route path="helpissues" element={<HelpIssues />} />
+            <Route path="adminsettings" element={<AdminSettings />} />
+          </Route>
+          <Route path="/admin-dashboard" element={<AdminDashboard />}>
+          <Route index element={<SystemOverview />} />
+            <Route path="coursemanagement" element={<CourseManagement />} />
+            <Route path="usermanagement" element={<UserManagement />} />
+            <Route path="helpissues" element={<HelpIssues />} />
+            <Route path="adminsettings" element={<AdminSettings />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
-      </main>
-    </div>
+        <Toaster position="top-right" />
+      </>
+    </BrowserRouter>
   );
 }
 
-export default function App() {
-  const {user} = useAuth();
-  return (
-    <Routes>
-      <Route path="/login" element = {user ? <Navigate to="/" /> : <Login />} />
-      <Route path="/*" element= {user ? <Shell /> : <Navigate to="/login" />} />
-    </Routes>
-  );
-}
+export default App;

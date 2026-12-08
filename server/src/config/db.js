@@ -1,4 +1,5 @@
-import mongoose from "mongoose";
+// Import Mongoose to connect to MongoDB
+const mongoose = require("mongoose");
 
 export async function connectDB() {
   await mongoose.connect(
@@ -7,3 +8,4 @@ export async function connectDB() {
   console.log('MongoDB connected');
 }
 
+export default connectDB;

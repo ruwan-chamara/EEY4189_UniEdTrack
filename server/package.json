@@ -1,9 +1,13 @@
+
 {
   "name": "server",
   "version": "1.0.0",
-  "private": "true",
-  "description": "",
+  "description": "UniEdTrack LMS Backend API",
   "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
   "type": "module",
   "scripts": {
     "dev": "nodemon src/server.js",
@@ -23,6 +27,6 @@
     "jsonwebtoken": "^9.0.2"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "nodemon": "^3.1.14"
   }
 }
