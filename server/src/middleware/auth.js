@@ -1,33 +1,14 @@
 import jwt from 'jsonwebtoken';
-import { User } from '../models/User.js';
-
-// Guard 1: is the person logged in?
-export const auth = async (req, res, next) => {
+import { User } from '../models/index.js';
+export const sign = (u) => jwt.sign({ id: u._id }, process.env.JWT_SECRET, { expiresIn: '8h' });
+export async function auth(req, res, next) {
   try {
-    const header = req.headers.authorization || '';
-    const token = header.replace('Bearer ', '');
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);   // fails if fake or expired
-    const user = await User.findById(decoded.id);
-
-    if (!user) {
-      return res.status(401).json({ message: 'Please log in again.' });
-    }
-
-    req.user = user;   // remember who it is for the next guard
-    next();            // "go ahead"
-  } catch (err) {
-    res.status(401).json({ message: 'Please log in again.' });
-  }
-};
-
-// Guard 2: is their role allowed?
-export const allow = (...roles) => {
-  return (req, res, next) => {
-    if (roles.includes(req.user.role)) {
-      next();
-    } else {
-      res.status(403).json({ message: 'You do not have permission to do this.' });
-    }
-  };
-};
+    const t = (req.headers.authorization || '').replace('Bearer ', '');
+    const { id } = jwt.verify(t, process.env.JWT_SECRET);
+    const u = await User.findById(id);
+    if (!u || u.archived) throw new Error('no user');
+    req.user = u; next();
+  } catch { res.status(401).json({ message: 'Your session has expired please log in again' }); }
+}
+export const allow = (...roles) => (req, res, next) =>
+  roles.includes(req.user.role) ? next() : res.status(403).json({ message: 'You do not have permission to do this.' });

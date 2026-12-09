@@ -1,53 +1,67 @@
-import Signup from "./Signup.jsx"
-import "bootstrap/dist/css/bootstrap.min.css"
-import Login from "./Login.jsx"
-import { BrowserRouter, Routes, Route } from "react-router-dom"
-import Dashboard from './Dashboard';
-import ForgotPassword from './Forgot.jsx'
-import { Toaster } from 'react-hot-toast';
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import SystemOverview from "./pages/admin/SystemOverview";
-import CourseManagement from "./pages/admin/CourseManagement";
-import UserManagement from "./pages/admin/UserManagement";
-import HelpIssues from "./pages/admin/HelpIssues";
-import AdminSettings from "./pages/admin/AdminSettings";
+import { useState } from 'react';
+import { Routes, Route, NavLink, Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from './auth.jsx';
+import { api, useLoad } from './api.js';
+import { Login, Forgot } from './pages/Auth.jsx';
+import { StudentOverview, StudentCourses, StudentProgress } from './pages/Student.jsx';
+import { CoordOverview, CoordStudents } from './pages/Coordinator.jsx';
+import { AdminOverview, AdminUsers, AdminCourses } from './pages/Admin.jsx';
+import Issues from './pages/Issues.jsx';
+import Settings from './pages/Settings.jsx';
 
+const NAV = {
+  student: [['/', 'Overview'], ['/courses', 'My Courses'], ['/progress', 'Progress'], ['/help', 'Help & Issues']],
+  coordinator: [['/', 'Overview'], ['/students', 'Student Management'], ['/issues', 'Student Issues']],
+  admin: [['/', 'System Overview'], ['/users', 'User Management'], ['/courses', 'Course Management'], ['/issues', 'Help & Issues']],
+};
+const TITLE = { student: 'Student Portal', coordinator: 'Coordinator Portal', admin: 'Admin Portal' };
 
-
-function App() {
-  return (
-    <div>
-      <BrowserRouter>
-        <Routes>
-  <Route path='/' element={<Login />} />
-  <Route path='/register' element={<Signup />} />
-  <Route path='/login' element={<Login />} />
-  <Route path='/dashboard' element={<Dashboard />} />
-  <Route path="/forgot-password" element={<ForgotPassword />} />
-
-  <Route path="/admin" element={<AdminDashboard />}>
-    <Route index element={<SystemOverview />} />
-    <Route path="coursemanagement" element={<CourseManagement />} />
-    <Route path="usermanagement" element={<UserManagement />} />
-    <Route path="helpissues" element={<HelpIssues />} />
-    <Route path="adminsettings" element={<AdminSettings />} />
-    </Route>
-
-    <Route path="/admin-dashboard" element={<AdminDashboard />}>
-    <Route index element={<SystemOverview />} />
-    <Route path="coursemanagement" element={<CourseManagement />} />
-    <Route path="usermanagement" element={<UserManagement />} />
-    <Route path="helpissues" element={<HelpIssues />} />
-    <Route path="adminsettings" element={<AdminSettings />} />
-    </Route>
-     </Routes>
-          
-          
-         <Toaster position="top-right" />
-
-      </BrowserRouter>
-    </div>
-  )
+function Bell() {
+  const { data, reload } = useLoad(() => api('/issues/notifications'), []);
+  const [open, setOpen] = useState(false);
+  const unread = (data || []).filter((n) => !n.read).length;
+  const toggle = async () => { setOpen(!open); if (!open && unread) { await api('/issues/notifications/read', { method: 'POST' }); setTimeout(reload, 1500); } };
+  return (<div>
+    <button className="bell" onClick={toggle} aria-label={`Notifications, ${unread} unread`}>Notifications{unread > 0 && <b>{unread}</b>}</button>
+    {open && <div className="pop">{(data || []).length ? data.map((n) => <p key={n._id}><strong>{n.read ? '' : '● '}</strong>{n.message}<br /><small className="muted">{new Date(n.createdAt).toLocaleString()}</small></p>) : <p className="muted">No notifications yet.</p>}</div>}
+  </div>);
 }
 
-export default App;
+function Shell() {
+  const { user, logout } = useAuth(); const nav = useNavigate();
+  const role = user.role;
+  const Home = { student: StudentOverview, coordinator: CoordOverview, admin: AdminOverview }[role];
+  return (
+    <div className="shell">
+      <nav className="side" aria-label="Main">
+        <div className="brand">UniEd<span>Track</span><small>{TITLE[role]}</small></div>
+        {NAV[role].map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
+        <div className="grow" />
+        <NavLink to="/settings">Settings</NavLink>
+        <button onClick={() => { logout(); nav('/login'); }}>Log out</button>
+      </nav>
+      <main className="main">
+        <div className="top"><Bell /><div className="who">{user.name}<small>{user.studentId || role}</small></div></div>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          {role === 'student' && <><Route path="/courses" element={<StudentCourses />} /><Route path="/progress" element={<StudentProgress />} /><Route path="/help" element={<Issues />} /></>}
+          {role === 'coordinator' && <><Route path="/students" element={<CoordStudents />} /><Route path="/issues" element={<Issues />} /></>}
+          {role === 'admin' && <><Route path="/users" element={<AdminUsers />} /><Route path="/courses" element={<AdminCourses />} /><Route path="/issues" element={<Issues />} /></>}
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  const { user } = useAuth();
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
+      <Route path="/forgot" element={<Forgot />} />
+      <Route path="/*" element={user ? <Shell /> : <Navigate to="/login" />} />
+    </Routes>
+  );
+}
