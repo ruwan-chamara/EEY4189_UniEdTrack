@@ -14,14 +14,14 @@ export const getCourses = async (req, res) => {
 // CREATE: add a new course
 export const createCourse = async (req, res) => {
   try {
-    const { code, name, credits, semester, coordinator } = req.body;
+    const { code, name, credits, semester, coordinator, department } = req.body;
 
     if (!code || !name) {
       return res.status(400).json({ message: 'Course code and name are required.' });
     }
 
     const course = await Course.create({
-      code, name, credits, semester,
+      code, name, credits, semester, department,
       coordinator: coordinator || undefined,
     });
     res.status(201).json(course);
@@ -33,11 +33,11 @@ export const createCourse = async (req, res) => {
 // UPDATE: change an existing course
 export const updateCourse = async (req, res) => {
   try {
-    const { name, credits, semester, coordinator } = req.body;
+    const { name, credits, semester, coordinator, department } = req.body;
 
     const course = await Course.findByIdAndUpdate(
       req.params.id,
-      { name, credits, semester, coordinator: coordinator || null },
+      { name, credits, semester,department, coordinator: coordinator || null },
       { new: true, runValidators: true }
     );
 

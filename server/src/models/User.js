@@ -1,15 +1,18 @@
 // Import Mongoose
 const mongoose = require("mongoose");
 
-// Create the User schema
-const userSchema = new mongoose.Schema(
-  {
-    // User's full name
-    name: {
-      type: String,
-      required: true,
-      trim: true,
-    },
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  password: { type: String, required: true, select: false },   // select:false = hidden unless asked for
+  role: { type: String, enum: ['admin', 'coordinator', 'student'], default: 'student' },
+  studentId: { type: String, unique: true, sparse: true },
+  registrationNumber: String,
+  year: Number,
+  department: { type: String, default: 'Computer Engineering' },
+  status: { type: String, enum: ['Active', 'Inactive', 'Locked'], default: 'Active' },
+  lastLogin: Date,
+}, { timestamps: true });
 
     // User's email address
     email: {

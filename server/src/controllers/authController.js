@@ -19,6 +19,11 @@ export const register = async (req, res) => {
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
     }
+    if (user.status !== 'Active') {
+      return res.status(403).json({ message: 'This account is not active. Contact an administrator.' });
+    }
+    user.lastLogin = new Date();
+      await user.save();
 
     const exists = await User.findOne({ email: email.toLowerCase().trim() });
     if (exists) {
