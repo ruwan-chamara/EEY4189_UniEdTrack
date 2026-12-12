@@ -1,6 +1,6 @@
 import { Routes, Route, NavLink, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
-import { Login, Forgot } from './pages/Auth.jsx';
+import { Login } from './pages/Auth.jsx';
 import { StudentOverview, StudentCourses, StudentProgress } from './pages/Student.jsx';
 import { CoordOverview, CoordStudents } from './pages/Coordinator.jsx';
 import { AdminOverview, AdminUsers, AdminCourses } from './pages/Admin.jsx';
@@ -109,7 +109,6 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
-      <Route path="/forgot" element={<Forgot />} />
       <Route path="/*" element={user ? <Shell /> : <Navigate to="/login" />} />
     </Routes>
   );
