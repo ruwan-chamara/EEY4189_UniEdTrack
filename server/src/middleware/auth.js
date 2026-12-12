@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { User } from '../models/index.js';
+import { User } from '../models/User.js';
 
 // Signs a short-lived JWT containing the authenticated user's ID
 export const sign = (u) =>
