@@ -77,3 +77,92 @@ function send(res, format, report) {
   }
   res.json(report);
 }
+
+const builders = {
+  async student(req) {
+    const code =
+      req.user.role === 'student' ? req.user.studentId : req.query.studentId;
+    if (!code) throw httpError(400, REQUIRED);
+    const s = await User.findOne({ studentId: code, role: 'student' });
+    if (!s) throw httpError(404, NO_DATA);
+    if (req.user.role === 'coordinator') {
+      const shared = await Course.exists({
+        coordinator: req.user._id,
+        students: s._id,
+      });
+      if (!shared) {
+        throw httpError(403, 'You can only report on students in your courses.');
+      }
+    }
+    const res = await studentResults(s._id);
+    const rows = res.courses.filter(
+      (c) => !req.query.semester || c.semester === req.query.semester
+    );
+    if (!rows.length) throw httpError(404, NO_DATA);
+    return {
+      title: `Student report ${s.studentId}`,
+      summary: {
+        Student: s.name,
+        'Cumulative GPA': res.gpa ?? 'N/A',
+        Credits: res.credits,
+      },
+      rows: rows.map((c) => ({
+        Course: c.code,
+        Name: c.name,
+        Semester: c.semester,
+        Credits: c.credits,
+        'Final mark': c.complete ? c.final : 'Pending',
+        Grade: c.letter ?? '-',
+        Points: c.points ?? '-',
+      })),
+    };
+  },
+
+  async course(req) {
+    if (!req.query.courseId) throw httpError(400, REQUIRED);
+    const c = await Course.findOne({ code: req.query.courseId.toUpperCase() });
+    if (!c) throw httpError(404, NO_DATA);
+    if (
+      req.user.role === 'coordinator' &&
+      String(c.coordinator) !== String(req.user._id)
+    ) {
+      throw httpError(403, 'You are not assigned to this course.');
+    }
+    const [asm, students, marks] = await Promise.all([
+      Assessment.find({ course: c._id }).sort({ date: 1 }),
+      User.find({ _id: { $in: c.students } }),
+      Mark.find({ course: c._id, published: true }),
+    ]);
+    if (!students.length) throw httpError(404, NO_DATA);
+    const rows = students
+      .map((s) => {
+        const row = { 'Student ID': s.studentId, Name: s.name };
+        let final = 0;
+        asm.forEach((a) => {
+          const m = marks.find(
+            (x) =>
+              String(x.student) === String(s._id) &&
+              String(x.assessment) === String(a._id)
+          );
+          row[a.title] = m?.score ?? '-';
+          final += ((m?.score ?? 0) * a.weight) / 100;
+        });
+        row['Final mark'] = round2(final);
+        row.Grade = toGrade(round2(final))?.letter ?? '-';
+        return row;
+      })
+      .sort((a, b) => b['Final mark'] - a['Final mark'])
+      .map((row, i) => ({ Rank: i + 1, ...row }));
+    return {
+      title: `Course report ${c.code}`,
+      summary: {
+        Course: c.name,
+        Students: rows.length,
+        Average: round2(
+          rows.reduce((s, x) => s + x['Final mark'], 0) / rows.length
+        ),
+      },
+      rows,
+    };
+  }
+};
