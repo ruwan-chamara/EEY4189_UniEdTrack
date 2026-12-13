@@ -65,3 +65,44 @@ r.post(
     res.status(201).json(issue);
   })
 );
+
+// Adds a comment to a visible issue
+r.post(
+  '/:id/comments',
+  ah(async (req, res) => {
+    const issue = await Issue.findById(req.params.id);
+    if (!issue || !(await visible(req.user, issue))) {
+      throw httpError(404, 'Issue not found.');
+    }
+    if (!req.body.text?.trim()) {
+      throw httpError(400, 'Please write a comment.');
+    }
+    issue.comments.push({
+      author: req.user._id,
+      authorName: req.user.name,
+      text: req.body.text.trim(),
+    });
+    await issue.save();
+    res.json(issue);
+  })
+);
+
+// Updates an issue's status ('open', 'in_review', or 'resolved') for coordinators and admins
+r.patch(
+  '/:id/status',
+  allow('admin', 'coordinator'),
+  ah(async (req, res) => {
+    const issue = await Issue.findById(req.params.id);
+    if (!issue || !(await visible(req.user, issue))) {
+      throw httpError(404, 'Issue not found.');
+    }
+    if (!['open', 'in_review', 'resolved'].includes(req.body.status)) {
+      throw httpError(400, 'Invalid status.');
+    }
+    issue.status = req.body.status;
+    await issue.save();
+    res.json(issue);
+  })
+);
+
+export default r;
