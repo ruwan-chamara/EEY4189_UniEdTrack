@@ -165,7 +165,7 @@ const builders = {
       rows,
     };
   },
-  
+
   async 'gpa-summary'() {
     const list = await User.find({
       role: 'student',
@@ -239,3 +239,40 @@ const builders = {
     return { title: 'Overall performance', rows };
   },
 };
+
+const roles = {
+  student: ['student', 'coordinator', 'admin'],
+  course: ['coordinator', 'admin'],
+  'gpa-summary': ['admin'],
+  'deans-list': ['admin'],
+  overall: ['admin'],
+};
+
+r.get(
+  '/:type',
+  ah(async (req, res) => {
+    const b = builders[req.params.type];
+    if (!b) throw httpError(404, 'Unknown report type.');
+    if (!roles[req.params.type].includes(req.user.role)) {
+      throw httpError(
+        403,
+        'You do not have permission to generate this report.'
+      );
+    }
+    try {
+      send(res, req.query.format, await b(req));
+    } catch (e) {
+      if (req.query.format === 'pdf' || req.query.format === 'csv') {
+        throw httpError(
+          e.status || 500,
+          e.status
+            ? e.message
+            : 'Report export failed. Please try again or contact the administrator.'
+        );
+      }
+      throw e;
+    }
+  })
+);
+
+export default r;
