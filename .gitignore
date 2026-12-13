@@ -1,12 +1,15 @@
 # Node.js dependencies
 node_modules/
 
-# Environment files 
+# Environment files
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+dist.env
+atlas-credentials.env
+atlas_credentials.env
 
 # IDE-specific files
 .idea/
