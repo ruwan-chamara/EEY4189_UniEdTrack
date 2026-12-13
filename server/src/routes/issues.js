@@ -39,3 +39,29 @@ r.get(
     );
   })
 );
+
+// Creates a new issue for an enrolled student's course
+r.post(
+  '/',
+  allow('student'),
+  ah(async (req, res) => {
+    const { course, title, description } = req.body;
+    if (!description?.trim()) {
+      throw httpError(
+        400,
+        'This field is required. Please describe your problem'
+      );
+    }
+    const c = await Course.findOne({ _id: course, students: req.user._id });
+    if (!c) {
+      throw httpError(400, 'Choose one of your enrolled courses.');
+    }
+    const issue = await Issue.create({
+      student: req.user._id,
+      course,
+      title: title?.trim() || 'Grade concern',
+      description: description.trim(),
+    });
+    res.status(201).json(issue);
+  })
+);
