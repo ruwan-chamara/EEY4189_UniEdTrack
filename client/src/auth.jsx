@@ -5,6 +5,7 @@ const Ctx = createContext(null);
 
 export const useAuth = () => useContext(Ctx);
 
+// Holds authenticated user state and provides login/logout actions
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() =>
     JSON.parse(localStorage.getItem('user') || 'null')

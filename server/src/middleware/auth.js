@@ -1,9 +1,11 @@
 import jwt from 'jsonwebtoken';
-import { User } from '../models/index.js';
+import { User } from '../models/User.js';
 
+// Signs a short-lived JWT containing the authenticated user's ID
 export const sign = (u) =>
-  jwt.sign({id: u._id}, process.env.JWT_SECRET, {expiresIn: '8h' });
+  jwt.sign({ id: u._id }, process.env.JWT_SECRET, { expiresIn: '8h' });
 
+// Verifies Bearer token, loads the active user onto req.user, or rejects with 401
 export async function auth(req, res, next) {
   try {
     const t = (req.headers.authorization || '').replace('Bearer ', '');
@@ -17,6 +19,7 @@ export async function auth(req, res, next) {
   }
 }
 
+// Restricts route access to users whose role is included in `roles`
 export const allow = (...roles) => (req, res, next) =>
   roles.includes(req.user.role)
     ? next()

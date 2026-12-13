@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+// Sends API requests under /api with Bearer auth token when available
 export async function api(path, { method = 'GET', body, form, blob } = {}) {
   const headers = {};
   const token = localStorage.getItem('token');
@@ -24,6 +25,7 @@ export async function api(path, { method = 'GET', body, form, blob } = {}) {
   return blob ? res.blob() : res.json();
 }
 
+// Downloads a file blob from an /api endpoint
 export async function download(path, filename) {
   const b = await api(path, { blob: true });
   const a = document.createElement('a');
@@ -33,6 +35,7 @@ export async function download(path, filename) {
   URL.revokeObjectURL(a.href);
 }
 
+// Hook to run a loader function on mount/dependencies and expose reload controls
 export function useLoad(fn, deps = []) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
