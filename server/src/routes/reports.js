@@ -164,5 +164,78 @@ const builders = {
       },
       rows,
     };
-  }
+  },
+  
+  async 'gpa-summary'() {
+    const list = await User.find({
+      role: 'student',
+      archived: false,
+      gpa: { $ne: null },
+    }).sort({ gpa: -1 });
+    if (!list.length) throw httpError(404, NO_DATA);
+    return {
+      title: 'GPA summary',
+      summary: { Students: list.length },
+      rows: list.map((s, i) => ({
+        Rank: i + 1,
+        'Student ID': s.studentId,
+        Name: s.name,
+        Year: s.year ?? '',
+        GPA: s.gpa,
+        Credits: s.creditsAttempted,
+        Status: standing(s.gpa),
+      })),
+    };
+  },
+
+  async 'deans-list'(req) {
+    const min = Number(req.query.minGpa) || 3.5;
+    const list = await User.find({
+      role: 'student',
+      archived: false,
+      gpa: { $gte: min },
+    }).sort({ gpa: -1 });
+    if (!list.length) throw httpError(404, NO_DATA);
+    return {
+      title: "Dean's list",
+      summary: { 'Minimum GPA': min, Students: list.length },
+      rows: list.map((s, i) => ({
+        Rank: i + 1,
+        'Student ID': s.studentId,
+        Name: s.name,
+        Year: s.year ?? '',
+        GPA: s.gpa,
+      })),
+    };
+  },
+
+  async overall() {
+    const courses = await Course.find().populate('coordinator', 'name');
+    if (!courses.length) throw httpError(404, NO_DATA);
+    const rows = [];
+    for (const c of courses) {
+      const [asm, marks] = await Promise.all([
+        Assessment.find({ course: c._id }),
+        Mark.find({ course: c._id, published: true }),
+      ]);
+      const wt = Object.fromEntries(asm.map((a) => [String(a._id), a.weight]));
+      const per = {};
+      marks.forEach((m) => {
+        per[m.student] =
+          (per[m.student] || 0) + (m.score * (wt[m.assessment] || 0)) / 100;
+      });
+      const finals = Object.values(per);
+      rows.push({
+        Course: c.code,
+        Name: c.name,
+        Coordinator: c.coordinator?.name ?? '-',
+        Enrolled: c.students.length,
+        Assessments: asm.length,
+        'Average final': finals.length
+          ? round2(finals.reduce((a, b) => a + b, 0) / finals.length)
+          : '-',
+      });
+    }
+    return { title: 'Overall performance', rows };
+  },
 };
